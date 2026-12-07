@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Read Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f4,#161719);--panel:light-dark(#fff,#212226);--panel2:light-dark(#e9e9ec,#1b1c1f);--ink:light-dark(#1c1d21,#ececee);--mute:light-dark(#585a63,#a3a5ad);--line:light-dark(#d9d9de,#35373d);
+--red:light-dark(#c8102e,#ff4a5c);--redink:light-dark(#fff,#1a0609);--redsoft:light-dark(#fbe8eb,#3b1d22);
+--c-ov:var(--red);--t-ov:var(--redink);--c-pr:light-dark(#2b2d33,#c9cace);--t-pr:light-dark(#fff,#161719);--c-rq:light-dark(#f0aa16,#f5b73a);--t-rq:#231a00;--c-rf:light-dark(#0e7a70,#38bfaf);--t-rf:light-dark(#fff,#04201c);--c-ot:light-dark(#8a8c94,#6e7078);--t-ot:#fff;
+--ok:light-dark(#1d8048,#4cc27f);--warn:light-dark(#c27c00,#f5b73a);--bad:var(--red);
+--ease:cubic-bezier(.23,1,.32,1);--rs:17px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Onest,ui-sans-serif,system-ui,sans-serif;overflow-x:clip;scrollbar-color:var(--line) transparent;caret-color:var(--red)}
+::selection{background:var(--redsoft);color:var(--ink)}
+h1,h2,h3,h4{margin:0;line-height:1.15;text-wrap:balance;font-weight:650;letter-spacing:-.02em}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--red);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:550;cursor:pointer;transition:transform 140ms var(--ease),background-color 160ms ease,border-color 160ms ease;white-space:nowrap}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.pri{background:var(--red);color:var(--redink);border-color:var(--red)}
+.btn.ghost{background:transparent;border-color:transparent}
+@media (hover:hover) and (pointer:fine){.btn:hover:not(:disabled){border-color:var(--mute)}.btn.pri:hover:not(:disabled){background:color-mix(in srgb,var(--red) 88%,#000)}.btn.ghost:hover{background:var(--panel2)}}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+input,textarea,select{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px}
+.num{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+</svg>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px calc(max(0px,(100% - 1280px)/2) + max(3vw,16px));background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:-.01em;margin-right:6px}
+.brand i{width:22px;height:26px;border-radius:3px 7px 7px 3px;background:var(--red);position:relative;flex:none}
+.brand i::after{content:"";position:absolute;right:-5px;top:5px;width:5px;height:8px;border-radius:0 3px 3px 0;background:var(--c-rq)}
+.pick{display:flex;align-items:center;gap:6px}
+.pick select{min-width:0;max-width:min(400px,34vw);field-sizing:content;font-weight:600}
+.srch{position:relative;flex:1 1 200px;max-width:340px;margin-left:auto}
+.srch input{width:100%;padding-left:36px}
+.srch svg{position:absolute;left:11px;top:12px;color:var(--mute)}
+.status{font-size:13px;color:var(--mute);padding:8px calc(max(0px,(100% - 1280px)/2) + max(3vw,16px)) 0;margin:0}
+.status:empty{display:none}
+.tabs .sm{display:none}
+@media(max-width:640px){.tabs{mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);scroll-snap-type:x proximity}.tab{scroll-snap-align:start;padding:0 12px}.tabs .lg{display:none}.tabs .sm{display:inline}.srch{order:5;max-width:none;flex-basis:100%}.brand span,.bar .lbl{display:none}.bar .btn{padding:0 12px}.pick{flex:1}.pick select{flex:1;max-width:none}}
+</style>
+<header class="bar">
+  <div class="brand"><i></i><span>Easy Read Desk</span></div>
+  <div class="pick"><label for="proj" class="sr">Project</label><select id="proj" aria-label="Project"></select>
+    <button class="btn" id="newProj" aria-label="New project"><svg class="ico"><use href="#i-plus"/></svg><span class="lbl">New project</span></button></div>
+  <div class="srch"><svg class="ico"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search this project" aria-label="Search this project"></div>
+  <button class="btn pri" id="addDoc"><svg class="ico"><use href="#i-plus"/></svg><span>Add<span class="lbl"> document</span></span></button>
+</header>
+<p class="status" id="status">Loading your projects…</p>
+
+<style>
+.page{max-width:1280px;margin:0 auto;padding:22px max(3vw,16px) 56px}
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:18px}
+.phead h1{font-size:30px}
+.phead p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.phead .btn{margin-left:auto}
+.tabs{display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid var(--line);padding:0 2px}
+.tab{--sc:var(--c-ov);position:relative;flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel2);color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:inset 0 3px 0 var(--sc);transition:background-color 160ms ease,color 160ms ease}
+.tab .n{font-size:12px;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--panel);text-align:center}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink);margin-bottom:-1px;padding-bottom:1px;box-shadow:inset 0 4px 0 var(--sc)}
+.tab[aria-selected=true] .n{background:var(--sc);color:var(--st)}
+@media (hover:hover) and (pointer:fine){.tab:not([aria-selected=true]):hover{color:var(--ink)}}
+.s-overview{--sc:var(--c-ov);--st:var(--t-ov)}.s-proposal{--sc:var(--c-pr);--st:var(--t-pr)}.s-requirement{--sc:var(--c-rq);--st:var(--t-rq)}.s-reference{--sc:var(--c-rf);--st:var(--t-rf)}.s-compare{--sc:var(--red);--st:var(--redink)}.s-other{--sc:var(--c-ot);--st:var(--t-ot)}
+.sheet{--sc:var(--red);--st:var(--redink);background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:clamp(18px,3vw,36px);min-height:420px}
+.sheet>*{animation:in 200ms var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<main class="page">
+  <div class="phead" id="phead"></div>
+  <div class="tabs scroll" role="tablist" id="tabs" aria-label="Sections"></div>
+  <section class="sheet" id="sheet" role="tabpanel"></section>
+</main>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.h2{font-size:22px;margin-bottom:6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:65ch}
+.spine{display:flex;flex-direction:column;gap:0;padding-top:20px}
+.div{--x:0%;position:relative;display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px 12px 12px 4px;padding:16px 18px 14px;margin-top:-1px;cursor:pointer;transition:transform 180ms var(--ease)}
+.div::before{content:attr(data-tab);white-space:nowrap;position:absolute;top:-22px;left:min(var(--x),calc(100% - 96px));height:22px;padding:0 11px;display:flex;align-items:center;font-size:12px;font-weight:650;border-radius:8px 8px 0 0;background:var(--sc);color:var(--st)}
+.div+.div{margin-top:30px}.div.is-empty{background:var(--panel2);border-style:dashed}.div.is-empty b{color:var(--mute)}
+.div b{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.div small{display:block;color:var(--mute);font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.div:hover{transform:translateX(4px)}}
+.stack3{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin-top:9px}
+.stack3 i{display:block;height:100%}
+.ok{background:var(--ok)}.pt{background:var(--warn)}.no{background:var(--bad)}.un{background:var(--mute)}
+.big{font-size:clamp(21px,2.3vw,27px);line-height:1.3;font-weight:550;letter-spacing:-.015em;margin:0 0 18px;max-width:40ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 24px;margin:0 0 22px}
+.facts h4{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:3px}
+.facts p{margin:0}
+.qs{margin:8px 0 0;padding-left:1.2em}.qs li{margin:4px 0}
+.callout{border-radius:14px;background:var(--panel2);padding:18px 20px}
+.callout .btn{margin-top:12px}
+.sub{margin-top:36px}
+.sub>h3{font-size:18px;margin-bottom:14px}
+</style>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:38px 18px;padding-top:40px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:18px 18px 16px;cursor:pointer;color:inherit;transition:transform 180ms var(--ease),box-shadow 180ms var(--ease)}
+.card::before{content:attr(data-tab);position:absolute;top:-23px;left:-1px;height:23px;padding:0 11px;display:flex;align-items:center;font-size:12px;font-weight:650;border-radius:8px 8px 0 0;background:var(--sc);color:var(--st)}
+.card h3{font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:12px;color:var(--mute);margin-top:auto;padding-top:6px}
+.card:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px -12px rgb(0 0 0/.35)}}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:28px;text-align:center;max-width:620px;margin:18px auto}
+.empty h3{font-size:19px;margin-bottom:6px}.empty p{color:var(--mute);margin:0 auto 14px;max-width:52ch}
+.shead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.shead p{margin:4px 0 0;color:var(--mute)}
+</style>
+
+<style>
+.dg{margin:0}
+.dg figcaption{font-weight:650;font-size:15px;margin-bottom:12px}
+.flow{display:flex;align-items:stretch;gap:6px}
+.flow .st{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;border-top:3px solid var(--sc)}
+.flow .ar{flex:none;align-self:center;color:var(--mute)}
+.st b{display:block;font-size:14px;line-height:1.25}.st span{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.4}
+.layers{display:flex;flex-direction:column}
+.ly{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:center;padding:11px 14px;background:color-mix(in srgb,var(--sc) calc(var(--k)*1%),var(--panel));border:1px solid var(--line);margin-top:-1px}
+.ly:first-child{border-radius:12px 12px 0 0}.ly:last-child{border-radius:0 0 12px 12px}
+.ly b{font-size:14px}.ly span{font-size:12.5px;color:var(--ink);opacity:.8}
+.hub{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;align-items:center}
+.hub svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:var(--line);stroke-width:1.5}
+.hub .st{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.hub .core{background:var(--sc);color:var(--st);border-color:var(--sc);font-weight:650;padding:16px 12px}
+.hub .core b{font-size:15px}
+.hub .gap{visibility:hidden}
+.mini .st span,.mini .ly span{display:none}.mini .flow .ar{display:none}.mini .flow{flex-wrap:wrap;align-items:center;counter-reset:s}.mini .flow .st b::before{counter-increment:s;content:counter(s) ". "}.mini .flow .st{flex:0 1 auto}.mini .st{padding:6px 9px}.mini .st b,.mini .ly b{font-size:12px}.mini .flow{gap:3px}.mini .ar .ico{width:12px}.mini .ly{padding:6px 10px;grid-template-columns:1fr}.mini .hub{gap:8px}.mini .hub .core{padding:8px}
+@media(max-width:620px){.flow:not(.mini .flow){flex-direction:column}.flow .ar{transform:rotate(90deg)}.hub{grid-template-columns:1fr}.hub svg.ln,.hub .gap{display:none}.hub .core{order:-1}.ly{grid-template-columns:1fr;gap:2px}.mini .flow{flex-direction:row;flex-wrap:wrap}.mini .flow .ar{display:none}}
+</style>
+
+<style>
+.reader{font-size:var(--rs)}
+.back{margin:-6px 0 14px -10px}
+.rtop{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start}
+.rtop h2{font-size:clamp(26px,3vw,34px)}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mute);font-size:13px;margin-top:8px}
+.rmeta a{color:var(--red);overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;background:var(--sc);color:var(--st);font-size:12px;font-weight:650}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools select{min-height:38px;font-size:14px;padding:6px 10px}
+.tools .btn{min-height:38px;padding:0 11px;font-size:14px}
+.reader .big{margin-top:26px;font-size:calc(var(--rs)*1.45);max-width:34ch}
+.like{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border-radius:12px;padding:14px 16px;margin:0 0 28px;max-width:75ch}
+.like svg{color:var(--red);margin-top:3px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:28px}
+.blk{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.blk h3{font-size:calc(var(--rs)*1.02);margin-bottom:8px}
+.blk ul,.take ol{margin:0;padding-left:1.15em}.blk li,.take li{margin:5px 0}
+.design{margin-top:30px;border-radius:14px;padding:20px 22px;background:var(--redsoft)}
+.design h3{font-size:19px;margin-bottom:8px}.design ul{margin:0;padding-left:1.15em}.design li{margin:6px 0;max-width:75ch}
+.take{margin-top:30px}.take h3,.gls h3,.ask h3{font-size:19px;margin-bottom:10px}
+.gls{margin-top:30px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 22px}
+.term{padding:10px 0;border-bottom:1px solid var(--line)}
+.term b{display:block;font-size:.95em}.term span{font-size:.86em;color:var(--mute)}
+.ask{margin-top:30px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips .btn{min-height:36px;font-size:13px;font-weight:500;border-radius:99px;padding:0 13px}
+.askf{display:flex;gap:8px;flex-wrap:wrap}.askf input{flex:1 1 240px}
+.ans{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:14px 16px;margin-top:10px;max-width:75ch}
+.ans:empty{display:none}
+details.orig{margin-top:30px}
+details.orig summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.otext{white-space:pre-wrap;font-size:14px;max-height:460px;overflow:auto;background:var(--panel2);border-radius:10px;padding:14px;color:var(--mute)}
+.dgbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:18px}
+</style>
+
+<style>
+.covtop{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.covtop .big{margin:0;font-size:20px;max-width:60ch}
+.covmeta{color:var(--mute);font-size:13px;margin-top:8px}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--redsoft);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:14px}
+.rbars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px;margin-bottom:28px}
+.rbar b{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.rbar .stack3{height:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:-12px 0 22px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+table.cov{width:100%;border-collapse:collapse;font-size:14px}
+.cov th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.cov td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cov td:first-child{font-weight:550;width:34%}
+.lv{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
+.lv+small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px;line-height:1.4}
+.skel{height:14px;border-radius:6px;background:var(--panel2);margin:10px 0;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+@media(max-width:640px){.cov thead{display:none}.cov tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.cov td{display:block;border:0;padding:5px 0;width:auto!important}.cov td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px}}
+</style>
+
+<style>
+dialog{border:0;border-radius:18px;padding:clamp(18px,3vw,28px);width:min(640px,calc(100% - 24px));background:var(--panel);color:var(--ink);box-shadow:0 24px 60px -20px rgb(0 0 0/.45)}
+dialog::backdrop{background:rgb(15 16 18/.55)}
+dialog[open]{animation:pop 200ms var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.dlg{padding:0;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-size:22px}
+.dlg p.hint{margin:0;color:var(--mute);font-size:14px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld>span{font-size:13px;font-weight:600}
+.fld textarea{min-height:130px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-weight:550;cursor:pointer;background:var(--panel)}
+.seg span::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--sc)}
+.seg input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg input:focus-visible+span{outline:2.5px solid var(--red);outline-offset:2px}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:border-color 160ms ease,background-color 160ms ease}
+.drop.over{border-color:var(--red);background:var(--redsoft)}
+.drop b{display:block}.drop small{color:var(--mute)}
+.prog{font-size:14px;font-weight:600;color:var(--red);min-height:1.4em}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.row .left{margin-right:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+
+<dialog id="dAdd" aria-labelledby="dAddT">
+  <form class="dlg" method="dialog" id="fAdd">
+    <h2 id="dAddT">Add a document</h2>
+    <p class="hint">Drop a file or paste text. You get a plain-language version, a diagram, key terms and what it means for your design.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to add">
+      <b id="dropT">Drop a file here, or click to choose</b>
+      <small>PDF, Word (.docx), text, Markdown, saved web page (.html) or a screenshot</small>
+      <input type="file" id="file" hidden accept=".pdf,.docx,.txt,.md,.markdown,.csv,.html,.htm,.png,.jpg,.jpeg,.webp,.gif">
+    </div>
+    <label class="fld"><span>…or paste the text</span><textarea id="paste" placeholder="Paste a web page, proposal, requirement list or anything else"></textarea></label>
+    <div class="two">
+      <label class="fld"><span>Project</span><select id="aProj"></select></label>
+      <label class="fld"><span>Where it came from (optional)</span><input id="aSrc" placeholder="A link or a note"></label>
+    </div>
+    <div class="fld"><span>Section</span><div class="seg" id="aSec"></div></div>
+    <p class="hint">This page can't open websites by itself. Copy a page's text into the box, or send the link to Claude in chat and ask for it to be added.</p>
+    <div class="prog" id="aProg" role="status"></div>
+    <div class="row"><button class="btn" type="button" id="aCancel">Cancel</button><button class="btn pri" type="button" id="aGo">Make it easy to read</button></div>
+  </form>
+</dialog>
+
+<dialog id="dProj" aria-labelledby="dProjT">
+  <form class="dlg" method="dialog" id="fProj">
+    <h2 id="dProjT">New project</h2>
+    <label class="fld"><span>Project name</span><input id="pName" required placeholder="e.g. Basin modeling platform"></label>
+    <label class="fld"><span>One line about it (optional)</span><input id="pIntro" placeholder="What the product is and who it's for"></label>
+    <div class="prog" id="pProg" role="status"></div>
+    <div class="row"><button class="btn ghost left" type="button" id="pDel" hidden><svg class="ico"><use href="#i-trash"/></svg><span>Delete project</span></button><button class="btn" type="button" id="pCancel">Cancel</button><button class="btn pri" type="button" id="pGo">Create project</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[];const str=v=>typeof v==='string'?v:'';
+const ico=(n,c='')=>`<svg class="ico ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const SECS=[
+ {k:'overview',l:'Overview',d:'What the product is: introductions, briefs, pitch decks.'},
+ {k:'proposal',l:'Proposal',d:'What is planned and why: proposals, scopes, plans.'},
+ {k:'requirement',l:'Requirements',d:'What the product must do: requirement lists, specs, user stories.'},
+ {k:'reference',l:'References',d:'Existing products and material to learn from: competitor pages, manuals, papers.'},
+ {k:'other',l:'Other',d:'Anything else for this project.'}];
+const SEC=Object.fromEntries(SECS.map(s=>[s.k,s]));
+const LV={covered:['Covered','ok'],partly:['Partly','pt'],missing:['Missing','no'],unclear:['Not stated','un']};
+const S={projects:[],docs:[],cov:{},pid:null,tab:'overview',doc:null,ready:{p:0,d:0}};
+let store=null,sample=null,orig={},rs=17;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+rs=ls.get('rd-rs',17);const setRs=n=>{rs=Math.max(15,Math.min(23,n));document.documentElement.style.setProperty('--rs',rs+'px');ls.set('rd-rs',rs)};setRs(rs);
+S.pid=ls.get('rd-pid',null);S.tab=ls.get('rd-tab','overview');
+const setStatus=t=>{$('#status').textContent=t};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+// ---------- storage ----------
+function dbStore(db){const T={};return{
+ sub(col,cb){T[col]=setTimeout(()=>setStatus('Your saved projects are slow to load. What you see may be out of date.'),10000);
+  db.collection(col).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(T[col]);if(/slow/.test($('#status').textContent))setStatus('')}cb(s.docs.map(d=>({id:d.id,...d.data()})))},e=>{clearTimeout(T[col]);setStatus('Could not reach your saved projects ('+(e?.code||'error')+').')})},
+ set:(c,id,d)=>db.doc(c+'/'+id).set(d),upd:(c,id,d)=>db.doc(c+'/'+id).update(d),del:(c,id)=>db.doc(c+'/'+id).delete(),
+ async get(c,id){const s=await db.doc(c+'/'+id).get();return s.exists?s.data():null}}}
+const localStore={subs:{},all(){return ls.get('rd-store',{})},put(a){try{localStorage.setItem('rd-store',JSON.stringify(a))}catch(e){throw new Error('This browser is out of storage space.')}},
+ emit(c){const a=this.all()[c]||{};this.subs[c]?.(Object.entries(a).map(([id,v])=>({id,...v})))},
+ sub(c,cb){this.subs[c]=cb;this.emit(c)},
+ async set(c,id,d){const a=this.all();(a[c]=a[c]||{})[id]=d;this.put(a);this.emit(c)},
+ async upd(c,id,d){const a=this.all();a[c]=a[c]||{};a[c][id]={...(a[c][id]||{}),...d};this.put(a);this.emit(c)},
+ async del(c,id){const a=this.all();if(a[c])delete a[c][id];this.put(a);this.emit(c)},
+ async get(c,id){return(this.all()[c]||{})[id]||null}};
+async function getOrig(id){if(orig[id]==null){try{orig[id]=str((await store.get('originals',id))?.text)}catch(e){orig[id]=''}}return orig[id]}
+
+// ---------- derived ----------
+const proj=()=>S.projects.find(p=>p.id===S.pid);
+const pdocs=()=>S.docs.filter(d=>(d.project||'')===(S.pid==='_loose'?'':S.pid));
+const qmatch=d=>{const q=$('#q').value.trim().toLowerCase();if(!q)return true;const s=d.simple||{};return[d.title,s.oneLiner,...arr(s.glossary).map(g=>g.term+' '+g.meaning)].join(' ').toLowerCase().includes(q)};
+const sorted=a=>[...a].sort((x,y)=>(y.added||0)-(x.added||0));
+
+// ---------- diagrams ----------
+function diagram(dg,cls=''){
+ if(!dg||!arr(dg.items).length)return'';const it=arr(dg.items).slice(0,6);const t=str(dg.type);
+ const box=i=>`<div class="st"><b>${esc(i.label)}</b>${i.note?`<span>${esc(i.note)}</span>`:''}</div>`;
+ let body='';
+ if(t==='layers')body=`<div class="layers">${it.map((i,n)=>`<div class="ly" style="--k:${Math.round(8+n*(34/Math.max(1,it.length-1)))}"><b>${esc(i.label)}</b><span>${esc(i.note)}</span></div>`).join('')}</div>`;
+ else if(t==='hub'){const slots=[0,1,2,3,5,6,7,8];const pos=[[50,16],[150,16],[250,16],[50,50],[250,50],[50,84],[150,84],[250,84]];const order=({1:[1],2:[3,4],3:[1,3,4],4:[1,3,4,6],5:[0,2,3,4,6],6:[0,2,3,4,5,7]})[it.length];const cells=Array(9).fill('<div class="gap"></div>');
+  cells[4]=`<div class="st core"><b>${esc(dg.center||dg.title||'')}</b></div>`;order.forEach((o,n)=>cells[slots[o]]=box(it[n]));
+  body=`<div class="hub"><svg class="ln" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">${order.map(o=>`<line x1="150" y1="50" x2="${pos[o][0]}" y2="${pos[o][1]}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>${cells.join('')}</div>`}
+ else body=`<div class="flow">${it.map((i,n)=>(n?`<div class="ar">${ico('arrow')}</div>`:'')+box(i)).join('')}</div>`;
+ return`<figure class="dg ${cls}">${cls?'':`<figcaption>${esc(dg.title)}</figcaption>`}${body}</figure>`}
+
+// ---------- render ----------
+function render(){
+ if(!(S.ready.p&&S.ready.d)){$('#phead').innerHTML='<div style="width:min(420px,100%)"><div class="skel" style="height:30px;width:70%"></div><div class="skel" style="width:90%"></div></div>';$('#sheet').innerHTML='<div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>';return}
+ if(!['overview','proposal','requirement','reference','compare'].includes(S.tab))S.tab='overview';
+ const loose=S.docs.some(d=>!d.project);
+ const opts=sorted(S.projects).reverse().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(loose?'<option value="_loose">Unsorted documents</option>':'');
+ if(!S.projects.find(p=>p.id===S.pid)&&!(S.pid==='_loose'&&loose))S.pid=S.projects[0]?.id||(loose?'_loose':null);
+ $('#proj').innerHTML=opts||'<option value="">No projects yet</option>';$('#proj').value=S.pid||'';
+ ls.set('rd-pid',S.pid);ls.set('rd-tab',S.tab);
+ renderHead();renderTabs();renderSheet()}
+function renderHead(){const p=proj();const H=$('#phead');
+ if(!S.pid){H.innerHTML=`<div><h1>Start your first project</h1><p>A project keeps everything about one product together: its overview, proposal, requirements and the reference products you learn from.</p></div>`;return}
+ if(S.pid==='_loose'){H.innerHTML=`<div><h1>Unsorted documents</h1><p>Documents that aren't in a project yet. Open one and choose a project for it.</p></div>`;return}
+ H.innerHTML=`<div><h1>${esc(p.name)}</h1>${p.intro?`<p>${esc(p.intro)}</p>`:''}</div><button class="btn" id="editProj">${ico('edit')}Edit project</button>`;
+ $('#editProj').onclick=()=>openProj(p)}
+function renderTabs(){const ds=pdocs();const c=covCounts(S.cov[S.pid]);const tot=c.ok+c.pt+c.no+c.un;
+ const t=[...SECS.filter(s=>s.k!=='other').map(s=>({k:s.k,l:s.l,n:ds.filter(d=>(d.section||'other')===s.k).length})),{k:'compare',l:'<span class="lg">Reference vs Requirement</span><span class="sm">Ref vs Req</span>',n:tot?Math.round(c.ok/tot*100)+'%':''}];
+ const od=S.doc&&S.docs.find(y=>y.id===S.doc);const cur=od?(od.section&&od.section!=='other'?od.section:'overview'):S.tab;
+ $('#tabs').style.display=S.pid?'':'none';
+ $('#tabs').innerHTML=t.map(x=>`<button role="tab" class="tab s-${x.k}" data-k="${x.k}" aria-selected="${cur===x.k}"><span>${x.l}</span>${x.n===0||x.n===''?'':`<span class="n num">${x.n}</span>`}</button>`).join('');const at=$('#tabs .tab[aria-selected=true]');if(at&&$('#tabs').scrollWidth>$('#tabs').clientWidth)$('#tabs').scrollLeft=at.offsetLeft-16}
+function renderSheet(){const P=$('#sheet');
+ if(!S.pid){P.innerHTML=`<div class="empty"><h3>Create a project to begin</h3><p>Name the product you're working on. Then add its documents. Each one is turned into a short plain-language read with a diagram.</p><button class="btn pri" data-act="newproj">${ico('plus')}New project</button></div>`;return}
+ if(S.doc){const d=S.docs.find(x=>x.id===S.doc);if(d){P.innerHTML=reader(d);wireReader(d);return}S.doc=null}
+ const q=$('#q').value.trim();
+ if(q){const hits=sorted(pdocs().filter(qmatch));P.innerHTML=`<div class="shead"><div><h2 class="h2">Results for “${esc(q)}”</h2><p>${hits.length} document${hits.length===1?'':'s'} in this project mention it.</p></div><button class="btn" data-act="clearq">Clear search</button></div>${hits.length?`<div class="cards">${hits.map(card).join('')}</div>`:'<div class="empty"><h3>No matches</h3><p>Try another word. Search looks at titles, summaries and explained terms.</p></div>'}`;return}
+ if(S.tab==='overview')P.innerHTML=overview();
+ else if(S.tab==='compare')P.innerHTML=compare();
+ else P.innerHTML=sectionView(S.tab);
+ if(S.tab==='compare')wireCompare()}
+
+function card(d){const s=d.simple||{};const sc=d.section||'other';
+ return`<button class="card s-${sc}" data-tab="${esc(SEC[sc]?.l||'Other')}" data-open="${esc(d.id)}"><h3>${esc(d.title)}</h3><p>${esc(s.oneLiner)}</p>${diagram(s.diagram,'mini')}<span class="meta">${arr(s.glossary).length} terms explained · added ${esc(new Date(d.added||Date.now()).toLocaleDateString())}${d.sample?' · sample':''}</span></button>`}
+
+function overview(){const p=proj()||{};const ds=pdocs();const cov=S.cov[S.pid];
+ const rows=SECS.filter(s=>s.k!=='other').map((s,i)=>{const list=sorted(ds.filter(d=>(d.section||'other')===s.k));
+  const lbl=list.length?esc(list.map(d=>d.title.split(':')[0]).slice(0,3).join(', ')):(s.k==='overview'&&p.summary?`Summary built from ${ds.length} documents`:'Nothing here yet');const emp=!list.length&&!(s.k==='overview'&&p.summary);
+  return`<button class="div s-${s.k}${emp?' is-empty':''}" style="--x:${i*19}%" data-tab="${s.l}" data-go="${s.k}"><b><span>${lbl}</span><span class="num">${list.length}</span></b><small>${esc(s.d)}</small></button>`}).join('');
+ const c=covCounts(cov);const total=c.ok+c.pt+c.no+c.un;
+ const covRow=`<button class="div s-compare${total?'':' is-empty'}" style="--x:76%" data-tab="Ref vs Req" data-go="compare"><b><span>${total?`${c.ok} of ${total} checks covered`:'No coverage check yet'}</span><span class="num">${total?Math.round(c.ok/total*100)+'%':''}</span></b>${total?bar(c):`<small>Compares each requirement with each reference product.</small>`}</button>`;
+ const sm=p.summary;const other=sorted(ds.filter(d=>!SEC[d.section]||d.section==='other'||d.section==='overview'));
+ return`<div class="grid2"><div><h2 class="h2">This project at a glance</h2><p class="lede">Each divider is a section. Click one to open it.</p><div class="spine">${rows}${covRow}</div></div>
+ <div>${sm?`<h2 class="h2">What this product is</h2><p class="big">${esc(sm.oneLiner)}</p>
+  <div class="facts"><div><h4>What it does</h4><p>${esc(sm.whatItIs)}</p></div><div><h4>Who it's for</h4><p>${esc(sm.whoItsFor)}</p></div></div>
+  ${diagram({type:'hub',title:'The main parts',center:p.name,items:sm.parts})}
+  ${arr(sm.openQuestions).length?`<div class="sub"><h3>Questions to clear up</h3><ul class="qs">${sm.openQuestions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:''}
+  <p class="covmeta">${sm.sample?'Sample summary written by Claude from the sample documents. ':''}Written ${esc(new Date(p.summaryAt||Date.now()).toLocaleDateString())} from ${ds.length} documents. <button class="btn ghost" data-act="summary" style="min-height:34px;font-size:13px">${ico('refresh')}Rewrite</button></p>`
+ :`<div class="callout"><h2 class="h2">What this product is</h2><p class="lede" style="margin:0">${ds.length?`Claude can read all ${ds.length} documents in this project and explain the product in plain words, with a diagram of its main parts.`:'Add documents to this project first. Then Claude can explain the whole product in one page.'}</p>${ds.length?`<button class="btn pri" data-act="summary">Explain this product</button>`:`<button class="btn pri" data-act="add" data-sec="overview">${ico('plus')}Add a document</button>`}<div class="prog" id="smProg"></div></div>`}</div></div>
+ ${other.length?`<div class="sub"><h3>Overview and other documents</h3><div class="cards">${other.map(card).join('')}</div></div>`:''}`}
+
+function sectionView(k){const s=SEC[k];const ds=sorted(pdocs().filter(d=>(d.section||'other')===k).filter(qmatch));const all=pdocs().filter(d=>(d.section||'other')===k).length;
+ const tips={proposal:'Add the proposal or scope document. You will get the plan explained in plain words, with the steps drawn as a diagram.',requirement:'Add your requirement list or spec. Claude uses it in Reference vs Requirement to check which products already cover each need.',reference:'Add competitor or vendor pages, manuals or papers. Each becomes a short read with a diagram of how the product works.'};
+ return`<div class="shead"><div><h2 class="h2">${s.l}</h2><p>${esc(s.d)}</p></div><button class="btn" data-act="add" data-sec="${k}">${ico('plus')}Add to ${esc(s.l)}</button></div>
+ ${ds.length?`<div class="cards">${ds.map(card).join('')}</div>`:all?`<div class="empty"><h3>Nothing matches your search</h3><p>Try a different word, or clear the search box.</p></div>`:`<div class="empty"><h3>No ${esc(s.l.toLowerCase())} yet</h3><p>${esc(tips[k]||s.d)}</p><button class="btn pri" data-act="add" data-sec="${k}">${ico('plus')}Add to ${esc(s.l)}</button></div>`}`}
+
+function reader(d){const s=d.simple||{};const src=str(d.source);const sc=d.section||'other';
+ const srcH=src?(/^https:\/\//.test(src)?`<a href="${esc(src)}" target="_blank" rel="noopener">${esc(src.replace(/^https:\/\/(www\.)?/,''))}</a>`:esc(src)):'';
+ const back=SEC[sc]&&sc!=='other'&&sc!=='overview'?SEC[sc].l:'Overview';
+ return`<div class="reader s-${sc}"><button class="btn ghost back" data-act="back">${ico('back')}${esc(back)}</button>
+ <div class="rtop"><div><h2>${esc(d.title)}</h2><div class="rmeta"><span class="tag">${esc(SEC[sc]?.l||'Other')}</span>${srcH?`<span>${srcH}</span>`:''}<span>Added ${esc(new Date(d.added||Date.now()).toLocaleDateString())}</span>${d.truncated?'<span>Long document: the first part was simplified</span>':''}${d.sample?'<span>Sample content</span>':''}</div></div>
+ <div class="tools"><label class="sr" for="mvSec">Section</label><select id="mvSec">${SECS.map(x=>`<option value="${x.k}"${x.k===sc?' selected':''}>${x.l}</option>`).join('')}</select>
+ <label class="sr" for="mvProj">Project</label><select id="mvProj">${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===d.project?' selected':''}>${esc(p.name)}</option>`).join('')}${d.project?'':'<option value="" selected>No project</option>'}</select>
+ <button class="btn" id="sm" aria-label="Smaller text">A−</button><button class="btn" id="lg" aria-label="Larger text">A+</button><button class="btn" id="cp">${ico('copy')}<span>Copy</span></button><button class="btn" id="del">${ico('trash')}<span>Delete</span></button></div></div>
+ <p class="big">${esc(s.oneLiner)}</p>
+ ${str(s.analogy)?`<div class="like">${ico('arrow')}<div><b>Think of it like this.</b> ${esc(s.analogy)}</div></div>`:''}
+ ${s.diagram?`<div class="dgbox">${diagram(s.diagram)}</div>`:''}
+ <div class="blocks">${arr(s.sections).map(x=>`<section class="blk"><h3>${esc(x.heading)}</h3><ul>${arr(x.points).map(p=>`<li>${esc(p)}</li>`).join('')}</ul></section>`).join('')}</div>
+ ${arr(s.forDesign).length?`<div class="design"><h3>What this means for your design</h3><ul>${s.forDesign.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+ ${arr(s.takeaways).length?`<div class="take"><h3>Worth remembering</h3><ol>${s.takeaways.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}
+ ${arr(s.glossary).length?`<div class="gls"><h3>Words you'll see</h3><div class="gl">${s.glossary.map(g=>`<div class="term"><b>${esc(g.term)}</b><span>${esc(g.meaning)}</span></div>`).join('')}</div></div>`:''}
+ <div class="ask"><h3>Ask about this document</h3><div class="chips">${['Explain it like I am new to this field','Which screens and user tasks does this imply?','How does this connect to the other documents in this project?','What should I ask an expert about this?'].map(q=>`<button class="btn" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <form class="askf" id="askF"><input id="askI" placeholder="Type any question in plain words" aria-label="Your question"><button class="btn pri">Ask</button></form><div class="ans" id="ans" role="status"></div></div>
+ <details class="orig" id="orig"><summary>Show the original text</summary><div class="otext" id="otext">Loading…</div></details></div>`}
+
+function covCounts(cov){const c={ok:0,pt:0,no:0,un:0};arr(cov?.rows).forEach(r=>arr(r.results).forEach(x=>{c[(LV[x.level]||LV.unclear)[1]]++}));return c}
+function bar(c){const t=c.ok+c.pt+c.no+c.un||1;return`<div class="stack3" role="img" aria-label="${c.ok} covered, ${c.pt} partly, ${c.no} missing, ${c.un} not stated">${['ok','pt','no','un'].map(k=>c[k]?`<i class="${k}" style="width:${c[k]/t*100}%"></i>`:'').join('')}</div>`}
+function lvIcon(l){const k=(LV[l]||LV.unclear)[1];
+ const m={ok:'<circle cx="9" cy="9" r="8" fill="var(--ok)"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  pt:'<circle cx="9" cy="9" r="7" fill="none" stroke="var(--warn)" stroke-width="2"/><path d="M9 2a7 7 0 0 1 0 14z" fill="var(--warn)"/>',
+  no:'<circle cx="9" cy="9" r="7" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M6.5 6.5l5 5M11.5 6.5l-5 5" stroke="var(--bad)" stroke-width="2" stroke-linecap="round"/>',
+  un:'<circle cx="9" cy="9" r="7" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="9" cy="9" r="1.6" fill="var(--mute)"/>'}[k];
+ return`<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${m}</svg>`}
+
+function compare(){const ds=pdocs();const reqs=ds.filter(d=>d.section==='requirement'),refs=ds.filter(d=>d.section==='reference');const cov=S.cov[S.pid];
+ const head=`<div class="shead"><div><h2 class="h2">Reference vs Requirement</h2><p>Which reference product already does each thing your product needs.</p></div>${reqs.length&&refs.length?`<button class="btn${cov?'':' pri'}" data-act="cover">${ico('refresh')}${cov?'Check again':'Run the coverage check'}</button>`:''}</div><div class="prog" id="cvProg" role="status"></div>`;
+ if(!reqs.length||!refs.length)return head+`<div class="empty"><h3>Needs requirements and references</h3><p>This project has ${reqs.length} requirement document${reqs.length===1?'':'s'} and ${refs.length} reference${refs.length===1?'':'s'}. Add at least one of each, and Claude will check every requirement against every reference.</p><div class="row" style="justify-content:center">${reqs.length?'':`<button class="btn" data-act="add" data-sec="requirement">${ico('plus')}Add requirements</button>`}${refs.length?'':`<button class="btn" data-act="add" data-sec="reference">${ico('plus')}Add a reference</button>`}</div></div>`;
+ if(!cov)return head+`<div class="empty"><h3>Ready to compare</h3><p>${reqs.length} requirement document${reqs.length===1?'':'s'} and ${refs.length} reference${refs.length===1?'':'s'} are in this project. The check takes about a minute.</p><button class="btn pri" data-act="cover">Run the coverage check</button></div>`;
+ const stale=[...reqs,...refs].some(d=>(d.added||0)>(cov.at||0));
+ const refCols=arr(cov.refs);
+ const per=refCols.map(r=>{const c={ok:0,pt:0,no:0,un:0};arr(cov.rows).forEach(row=>{const x=arr(row.results).find(y=>y.ref===r.id);c[(LV[x?.level]||LV.unclear)[1]]++});return{r,c}});
+ return head+(stale?`<div class="notice">${ico('refresh')}Documents were added after this check. <button class="btn" data-act="cover" style="min-height:34px">Check again</button></div>`:'')+
+ `<div class="covtop"><div><p class="big">${esc(cov.summary)}</p><p class="covmeta">${cov.sample?'Sample check made from the sample requirements. ':''}Checked ${esc(new Date(cov.at||Date.now()).toLocaleDateString())} · ${arr(cov.rows).length} requirements × ${refCols.length} references</p></div></div>
+ <div class="rbars">${per.map(({r,c})=>`<div class="rbar"><b><span>${esc(r.title)}</span><span class="num">${c.ok+c.pt} of ${arr(cov.rows).length} at least partly</span></b>${bar(c)}</div>`).join('')}</div>
+ <div class="legend">${Object.keys(LV).map(k=>`<span>${lvIcon(k)}${LV[k][0]}</span>`).join('')}</div>
+ <div class="scroll"><table class="cov"><thead><tr><th>Requirement</th>${refCols.map(r=>`<th>${esc(r.title)}</th>`).join('')}</tr></thead><tbody>
+ ${arr(cov.rows).map(row=>`<tr><td>${esc(row.req)}</td>${refCols.map(r=>{const x=arr(row.results).find(y=>y.ref===r.id)||{level:'unclear',note:''};return`<td data-l="${esc(r.title)}"><span class="lv">${lvIcon(x.level)}${(LV[x.level]||LV.unclear)[0]}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+function wireCompare(){}
+
+function wireReader(d){
+ $('#sm').onclick=()=>setRs(rs-1);$('#lg').onclick=()=>setRs(rs+1);
+ $('#mvSec').onchange=async e=>{try{await store.upd('docs',d.id,{section:e.target.value})}catch(err){setStatus('Could not move it. Please try again.')}};
+ $('#mvProj').onchange=async e=>{try{await store.upd('docs',d.id,{project:e.target.value})}catch(err){setStatus('Could not move it. Please try again.')}};
+ $('#cp').onclick=async e=>{const s=d.simple||{};const t=[d.title,'',s.oneLiner,'',...arr(s.sections).flatMap(x=>[x.heading,...arr(x.points).map(p=>'- '+p),'']),'What this means for the design:',...arr(s.forDesign).map(p=>'- '+p)].join('\n');const l=e.currentTarget.querySelector('span');try{await navigator.clipboard.writeText(t);l.textContent='Copied'}catch(_){l.textContent='Copy blocked'}setTimeout(()=>l.textContent='Copy',1600)};
+ let armed=false;$('#del').onclick=async e=>{const l=e.currentTarget.querySelector('span');if(!armed){armed=true;l.textContent='Click again to delete';setTimeout(()=>{armed=false;if(l.isConnected)l.textContent='Delete'},3000);return}l.textContent='Deleting…';try{await store.del('docs',d.id);await store.del('originals',d.id);S.doc=null;render()}catch(err){l.textContent='Could not delete'}};
+ $('#orig').ontoggle=async()=>{if($('#orig').open)$('#otext').textContent=await getOrig(d.id)||'No original text was saved for this one.'};
+ document.querySelectorAll('.chips .btn').forEach(b=>b.onclick=()=>ask(d,b.dataset.q));
+ $('#askF').onsubmit=e=>{e.preventDefault();const v=$('#askI').value.trim();if(v)ask(d,v)};
+ if(!sample)document.querySelectorAll('.chips .btn,#askF button').forEach(b=>b.disabled=true)}
+
+// ---------- Claude ----------
+const errMsg=e=>e?.code==='rate_limited'?'Claude is busy. Wait a minute and try again.':e?.code==='not_granted'?'Claude isn’t allowed in this view.':e?.code==='quota_exceeded'?'Your library is full. Delete something and try again.':(e?.message&&!e.code?e.message:'Something went wrong. Please try again.');
+const READER='The reader is a UI/UX designer who is not a specialist in this field. Use short sentences and everyday words, explain any jargon you keep, keep every important fact, number and name, and never add facts the material does not contain.';
+let askCtl=null;
+async function ask(d,question){const out=$('#ans');if(!sample){out.textContent='Questions need Claude, which isn’t available in this view.';return}
+ askCtl?.abort();askCtl=new AbortController();out.textContent='Thinking…';
+ const others=pdocs().filter(x=>x.id!==d.id).map(x=>`- [${SEC[x.section]?.l||'Other'}] ${x.title}: ${str(x.simple?.oneLiner)}`).join('\n')||'(none)';
+ const prompt=`You are a patient tutor. ${READER} Answer the question in plain text (no markdown symbols), short paragraphs, under 220 words unless asked for more. Base the answer on the document. If it doesn't cover something, say so, then give general background clearly labelled as general knowledge.\n\nPROJECT: ${proj()?.name||'none'}\nDOCUMENT (${SEC[d.section]?.l||'Other'}): ${d.title}\nPLAIN SUMMARY: ${JSON.stringify(d.simple||{})}\nORIGINAL TEXT (may be cut short):\n${(await getOrig(d.id)).slice(0,45000)||'(not available)'}\n\nOTHER DOCUMENTS IN THIS PROJECT:\n${others}\n\nQUESTION: ${question}`;
+ try{await sample(prompt,{signal:askCtl.signal,cache:false,onText:({text})=>{out.textContent=text}})}catch(e){if(e?.name!=='AbortError')out.textContent=errMsg(e)}}
+
+const LIMIT=60000;
+const SHAPE=`Return JSON only, exactly this shape:
+{"title": plain title, max 8 words,
+ "oneLiner": the whole document in one plain sentence, max 35 words,
+ "analogy": one everyday comparison that makes the core idea click, max 40 words, or "",
+ "diagram": {"type": "flow" for steps or a process, "layers" for things stacked or nested, "hub" for one thing with parts, "title": what the diagram shows in max 7 words, "center": for hub only, the central thing in max 3 words, "items": 3 to 6 items of {"label": max 4 words, "note": max 12 words}},
+ "sections": 3 to 6 items of {"heading": a plain heading that states its point, "points": 2 to 5 short plain sentences},
+ "forDesign": 3 to 5 short points on what this means for designing a product in this space: who the users are, the tasks they do, the screens, inputs and outputs, and the data they need to see,
+ "takeaways": 3 to 5 short things worth remembering,
+ "glossary": up to 12 items of {"term": a jargon word or acronym used in the document, "meaning": plain meaning in max 25 words}}
+If it is marketing, say what the thing does rather than repeating how good it claims to be.`;
+function clean(r){r=r&&typeof r==='object'?r:{};const dg=r.diagram&&typeof r.diagram==='object'?r.diagram:null;
+ return{title:str(r.title).slice(0,120)||'Untitled document',simple:{oneLiner:str(r.oneLiner),analogy:str(r.analogy),
+  diagram:dg?{type:['flow','layers','hub'].includes(dg.type)?dg.type:'flow',title:str(dg.title),center:str(dg.center),items:arr(dg.items).map(i=>({label:str(i?.label),note:str(i?.note)})).filter(i=>i.label).slice(0,6)}:null,
+  sections:arr(r.sections).map(s=>({heading:str(s?.heading),points:arr(s?.points).map(str).filter(Boolean)})).filter(s=>s.heading||s.points.length),
+  forDesign:arr(r.forDesign).map(str).filter(Boolean),takeaways:arr(r.takeaways).map(str).filter(Boolean),
+  glossary:arr(r.glossary).map(g=>({term:str(g?.term),meaning:str(g?.meaning)})).filter(g=>g.term)}}}
+async function simplify(got,sec){const lead=`You turn hard documents into an easy read. ${READER} This document is filed as: ${SEC[sec]?.l||'Other'}.\n`;
+ if(got.image){const lim=await Promise.resolve(sample.limits?.()).catch(()=>null);if(lim&&!lim.images)throw new Error('Screenshots aren’t supported in this view. Paste the text instead.');return sample.json(lead+'Read the document in the attached image.\n'+SHAPE,{images:[got.image],modelTier:'default'})}
+ return sample.json(lead+SHAPE+'\n\nDOCUMENT'+(got.text.length>LIMIT?' (first part only)':'')+':\n'+got.text.slice(0,LIMIT),{modelTier:'default'})}
+
+async function writeSummary(){const p=proj();if(!p||!sample)return;const prog=$('#smProg');const setP=t=>{if(prog)prog.textContent=t;else setStatus(t)};
+ setP('Claude is reading every document in this project…');
+ const ds=pdocs().map(d=>`[${SEC[d.section]?.l||'Other'}] ${d.title}\n${JSON.stringify(d.simple||{}).slice(0,6000)}`).join('\n\n');
+ try{const r=await sample.json(`You explain a product to a new team member. ${READER}\nPROJECT NAME: ${p.name}\nPROJECT NOTE: ${p.intro||'(none)'}\nDOCUMENT SUMMARIES:\n${ds}\n\nReturn JSON only: {"oneLiner": what the product is in one plain sentence (max 35 words), "whatItIs": 2 to 3 plain sentences on what it does, "whoItsFor": 1 to 2 sentences on who uses it and for what, "parts": 3 to 6 items of {"label": a main part or module in max 4 words, "note": max 12 words}, "openQuestions": 2 to 5 things the documents leave unclear that a designer should ask about}. Where the documents are only references (other companies' products), say the product is still being defined and describe what the references show.`,{modelTier:'default'});
+  const sm={oneLiner:str(r?.oneLiner),whatItIs:str(r?.whatItIs),whoItsFor:str(r?.whoItsFor),parts:arr(r?.parts).map(i=>({label:str(i?.label),note:str(i?.note)})).filter(i=>i.label).slice(0,6),openQuestions:arr(r?.openQuestions).map(str).filter(Boolean)};
+  await store.upd('projects',p.id,{summary:sm,summaryAt:Date.now()});setP('')}catch(e){setP(errMsg(e))}}
+
+async function runCoverage(){if(!sample)return;const pid=S.pid;const ds=pdocs();const reqs=ds.filter(d=>d.section==='requirement'),refs=ds.filter(d=>d.section==='reference');
+ const prog=$('#cvProg');const setP=t=>{if(prog&&prog.isConnected)prog.textContent=t};
+ setP(`Claude is checking your requirements against ${refs.length} reference${refs.length===1?'':'s'}. This takes about a minute…`);
+ document.querySelectorAll('[data-act=cover]').forEach(b=>b.disabled=true);
+ try{const reqTxt=(await Promise.all(reqs.map(async d=>`### ${d.title}\n${(await getOrig(d.id)).slice(0,20000)||JSON.stringify(d.simple)}`))).join('\n\n').slice(0,45000);
+  const refTxt=(await Promise.all(refs.map(async(d,i)=>`### R${i+1}: ${d.title}\nSUMMARY: ${JSON.stringify(d.simple||{}).slice(0,5000)}\nORIGINAL: ${(await getOrig(d.id)).slice(0,10000)}`))).join('\n\n');
+  const r=await sample.json(`You check product requirements against reference products. ${READER}\n\nREQUIREMENT DOCUMENTS:\n${reqTxt}\n\nREFERENCE PRODUCTS:\n${refTxt}\n\nList the distinct requirements (at most 15, each rewritten as one plain sentence of max 20 words). For each, judge every reference R1..R${refs.length}: "covered" (the reference clearly does it), "partly" (does some of it, or only with another product), "missing" (the material shows it doesn't, or it is clearly outside its job), or "unclear" (the material doesn't say). Judge only from the material given.\nReturn JSON only: {"summary": 1 to 2 plain sentences on the overall picture, "rows": [{"req": string, "results": [{"ref": "R1", "level": "covered|partly|missing|unclear", "note": why, max 18 words}]}]}`,{modelTier:'complex'});
+  const cov={at:Date.now(),summary:str(r?.summary),refs:refs.map((d,i)=>({id:'R'+(i+1),doc:d.id,title:d.title.split(':')[0]})),rows:arr(r?.rows).slice(0,15).map(x=>({req:str(x?.req),results:arr(x?.results).map(y=>({ref:str(y?.ref),level:LV[y?.level]?y.level:'unclear',note:str(y?.note)}))})).filter(x=>x.req)};
+  await store.set('coverage',pid,cov);setP('')}catch(e){setP(errMsg(e))}
+ document.querySelectorAll('[data-act=cover]').forEach(b=>b.disabled=false)}
+
+// ---------- files ----------
+const libs={};const load=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load the reader for this file type.'));document.head.appendChild(s)}));
+const PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/';
+async function readFile(f,prog){const n=f.name.toLowerCase();
+ if(/\.(png|jpe?g|webp|gif)$/.test(n))return{image:f,text:''};
+ if(n.endsWith('.pdf')){prog('Opening the PDF…');await load(PDF+'pdf.min.js');await load(PDF+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDF+'pdf.worker.min.js';
+  const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];const max=Math.min(pdf.numPages,200);
+  for(let i=1;i<=max;i++){prog(`Reading page ${i} of ${pdf.numPages}…`);const c=await(await pdf.getPage(i)).getTextContent();out.push(c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join(''))}return{text:out.join('\n\n')}}
+ if(n.endsWith('.docx')){prog('Opening the Word file…');await load('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');return{text:(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}}
+ if(/\.html?$/.test(n)){const doc=new DOMParser().parseFromString(await f.text(),'text/html');doc.querySelectorAll('script,style,noscript,nav,footer').forEach(x=>x.remove());return{text:(doc.body?.textContent||'').replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n\n')}}
+ if(/\.(txt|md|markdown|csv)$/.test(n))return{text:await f.text()};
+ throw new Error('That file type isn’t supported yet. Use PDF, Word, text or a screenshot. For PowerPoint, save it as a PDF first.')}
+
+// ---------- add dialog ----------
+let pending=null,busy=false;
+const aProg=t=>{$('#aProg').textContent=t};
+function openAdd(sec){if(!sample){setStatus('Adding documents needs Claude, which isn’t available in this view.');return}
+ const ps=S.projects;$('#aProj').innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<option value="">No project</option>';$('#aProj').value=S.pid&&S.pid!=='_loose'?S.pid:'';
+ const def=sec||(SEC[S.tab]?S.tab:'reference');
+ $('#aSec').innerHTML=SECS.map(s=>`<label class="s-${s.k}"><input type="radio" name="sec" value="${s.k}"${s.k===def?' checked':''}><span>${s.l}</span></label>`).join('');
+ pending=null;$('#paste').value='';$('#aSrc').value='';$('#file').value='';$('#dropT').textContent='Drop a file here, or click to choose';aProg('');$('#dAdd').showModal()}
+const closeAdd=()=>{if(!busy)$('#dAdd').close()};
+$('#aCancel').onclick=closeAdd;$('#dAdd').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+const dz=$('#drop');const pick=f=>{if(f){pending=f;$('#dropT').textContent='Ready: '+f.name;aProg('')}};
+dz.onclick=()=>$('#file').click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>pick(e.target.files[0]);
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');pick(e.dataTransfer.files[0])};
+$('#aGo').onclick=async()=>{if(busy)return;const pasted=$('#paste').value.trim();if(!pending&&!pasted){aProg('Choose a file or paste some text first.');return}
+ busy=true;$('#aGo').disabled=true;const sec=document.querySelector('#aSec input:checked')?.value||'other';const pid=$('#aProj').value;
+ try{const got=pending?await readFile(pending,aProg):{text:pasted};
+  if(!got.image&&got.text.trim().length<40)throw new Error('There’s almost no readable text in that. For a scanned PDF, add screenshots of the pages instead.');
+  aProg('Claude is reading and simplifying it. Long documents take up to a minute…');
+  const c=clean(await simplify(got,sec));const id=uid();const text=(got.text||'').slice(0,120000);aProg('Saving…');
+  await store.set('originals',id,{text});
+  await store.set('docs',id,{project:pid,section:sec,title:c.title,source:$('#aSrc').value.trim()||(pending?pending.name:'Pasted text'),added:Date.now(),truncated:(got.text||'').length>LIMIT,simple:c.simple});
+  orig[id]=text;S.pid=pid||'_loose';S.doc=id;busy=false;$('#dAdd').close();render()}
+ catch(e){aProg(errMsg(e))}finally{busy=false;$('#aGo').disabled=false}};
+
+// ---------- project dialog ----------
+let editing=null,delArmed=false;
+function openProj(p){editing=p||null;delArmed=false;$('#dProjT').textContent=p?'Edit project':'New project';$('#pGo').textContent=p?'Save':'Create project';
+ $('#pName').value=p?.name||'';$('#pIntro').value=p?.intro||'';$('#pDel').hidden=!p;$('#pDel span').textContent='Delete project';$('#pProg').textContent='';$('#dProj').showModal();$('#pName').focus()}
+$('#pCancel').onclick=()=>$('#dProj').close();
+$('#pGo').onclick=async()=>{const name=$('#pName').value.trim();if(!name){$('#pProg').textContent='Give the project a name.';$('#pName').focus();return}
+ try{if(editing){await store.upd('projects',editing.id,{name,intro:$('#pIntro').value.trim()})}else{const id=uid();await store.set('projects',id,{name,intro:$('#pIntro').value.trim(),added:Date.now()});S.pid=id;S.tab='overview';S.doc=null}
+  $('#dProj').close();render()}catch(e){$('#pProg').textContent=errMsg(e)}};
+$('#pDel').onclick=async()=>{if(!editing)return;const ds=S.docs.filter(d=>d.project===editing.id);
+ if(!delArmed){delArmed=true;$('#pDel span').textContent=ds.length?`Click again: also deletes ${ds.length} document${ds.length===1?'':'s'}`:'Click again to delete';return}
+ try{for(const d of ds){await store.del('docs',d.id);await store.del('originals',d.id)}await store.del('coverage',editing.id);await store.del('projects',editing.id);S.pid=null;S.doc=null;$('#dProj').close();render()}catch(e){$('#pProg').textContent=errMsg(e)}};
+
+// ---------- events ----------
+$('#newProj').onclick=()=>openProj(null);$('#addDoc').onclick=()=>openAdd();
+$('#proj').onchange=e=>{S.pid=e.target.value;S.doc=null;S.tab='overview';render()};
+$('#q').oninput=()=>{S.doc=null;render()};
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;S.tab=t.dataset.k;S.doc=null;render()};
+$('#tabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const ts=[...document.querySelectorAll('.tab')];const i=ts.indexOf(document.activeElement);if(i<0)return;const n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];n.focus();n.click()};
+$('#sheet').onclick=e=>{const o=e.target.closest('[data-open]');if(o){S.doc=o.dataset.open;render();scrollTo({top:$('#tabs').offsetTop-8});return}
+ const g=e.target.closest('[data-go]');if(g){S.tab=g.dataset.go;S.doc=null;render();return}
+ const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
+ if(k==='clearq'){$('#q').value='';render()}else if(k==='back'){S.doc=null;render()}else if(k==='add')openAdd(a.dataset.sec);else if(k==='newproj')openProj(null);else if(k==='summary')writeSummary();else if(k==='cover')runCoverage()};
+
+// ---------- start ----------
+render();
+(async()=>{const c=window.claude;const use=n=>c&&c.use?Promise.resolve(c.use(n)).catch(()=>null):Promise.resolve(null);
+ const [db,sm]=await Promise.all([use('db'),use('sample')]);sample=sm||null;
+ store=db?dbStore(db):localStore;setStatus(db?'':'Saved in this browser only.');
+ if(!sample)setStatus(($('#status').textContent+' Adding documents and asking questions need Claude, which isn’t available in this view.').trim());
+ store.sub('projects',l=>{S.projects=l;S.ready.p=1;render()});
+ store.sub('docs',l=>{S.docs=l;S.ready.d=1;render()});
+ store.sub('coverage',l=>{S.cov=Object.fromEntries(l.map(x=>[x.id,x]));render()});
+})();
+}
+</script>
+</body>
+</html>
