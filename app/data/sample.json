@@ -1,0 +1,573 @@
+{
+ "projects": {
+  "basin-sample": {
+   "name": "Basin modeling platform (sample)",
+   "intro": "Sample project: a subsurface modeling product, studied through two Beicip-Franlab references. Rename it or make your own.",
+   "added": 1796609995000,
+   "summaryAt": 1796610002000,
+   "summary": {
+    "sample": true,
+    "oneLiner": "A software platform that rebuilds an underground basin's history, from how its rock layers formed to where oil, gas, heat or stored CO₂ end up.",
+    "whatItIs": "It simulates millions of years of geology so experts can predict what is underground before drilling. The two references split the job: one builds the layers, the other models what happens inside them.",
+    "whoItsFor": "Geologists and basin modelers at energy companies, working on oil and gas, CO₂ storage, geothermal and drilling safety.",
+    "parts": [
+     {
+      "label": "Layer builder",
+      "note": "How sediment piled up over time"
+     },
+     {
+      "label": "Heat and pressure",
+      "note": "The basin's temperature and pressure story"
+     },
+     {
+      "label": "Oil and gas paths",
+      "note": "Migration and traps"
+     },
+     {
+      "label": "Calibration",
+      "note": "Match the model to real wells"
+     },
+     {
+      "label": "Risk view",
+      "note": "Ranges and uncertainty"
+     },
+     {
+      "label": "Data exchange",
+      "note": "Petrel, DSIS and other tools"
+     }
+    ],
+    "openQuestions": [
+     "Is the product one tool or a suite like the references?",
+     "Which users come first: oil and gas, CO₂ storage or geothermal?",
+     "Where do simulations run, and how long do users wait?",
+     "Which existing tools must it import from and export to?"
+    ]
+   },
+   "sample": true
+  }
+ },
+ "docs": {
+  "dionisosflow": {
+   "added": 1796375086000,
+   "project": "basin-sample",
+   "section": "reference",
+   "source": "https://www.beicip.com/software/dionisosflow/",
+   "title": "DionisosFlow: replaying how rock layers formed",
+   "truncated": false,
+   "simple": {
+    "analogy": "Like a time-lapse video of a riverbed and seabed filling up with sand, mud and shells over millions of years, played back in 3D.",
+    "glossary": [
+     {
+      "meaning": "Simulating how sediment layers build up over time, starting from the natural processes, instead of only interpolating measurements.",
+      "term": "Forward stratigraphic modeling"
+     },
+     {
+      "meaning": "The study of rock layers: their order, age and how they formed.",
+      "term": "Stratigraphy"
+     },
+     {
+      "meaning": "The study of sediment (sand, mud, shells) and how it is moved and deposited.",
+      "term": "Sedimentology"
+     },
+     {
+      "meaning": "A body of rock with a distinct look and makeup that tells you the environment it formed in.",
+      "term": "Facies"
+     },
+     {
+      "meaning": "Rocks such as limestone, made mostly from shells, reefs and other marine life.",
+      "term": "Carbonates"
+     },
+     {
+      "meaning": "Rocks made from broken bits of older rock: sand, silt and clay.",
+      "term": "Clastics"
+     },
+     {
+      "meaning": "Rock rich in buried organic matter that can produce oil or gas when heated.",
+      "term": "Source rock"
+     },
+     {
+      "meaning": "Porous rock that can hold oil, gas, water or stored CO₂.",
+      "term": "Reservoir"
+     },
+     {
+      "meaning": "A tight rock layer that stops fluids escaping upward.",
+      "term": "Seal"
+     },
+     {
+      "meaning": "A sloping layer that forms where sediment builds out into deeper water, like the front of a delta.",
+      "term": "Clinoform"
+     },
+     {
+      "meaning": "A fake seismic image made from the model, compared with real seismic to check the model.",
+      "term": "Synthetic seismic"
+     },
+     {
+      "meaning": "An area with little drilling or data, where exploration is just starting.",
+      "term": "Frontier basin"
+     }
+    ],
+    "oneLiner": "DionisosFlow is Beicip-Franlab software that replays how sediment piled up over millions of years, so geologists can predict how rock layers are arranged underground and where good reservoir rock is likely to be.",
+    "sections": [
+     {
+      "heading": "It simulates the process instead of joining the dots",
+      "points": [
+       "Most methods guess what lies between wells by interpolating the data.",
+       "DionisosFlow instead recreates how sediment was made, moved and deposited.",
+       "That makes it useful where few wells have been drilled.",
+       "'4D' means 3D space plus time."
+      ]
+     },
+     {
+      "heading": "It handles four kinds of rock",
+      "points": [
+       "Carbonates: rock built from shells and reefs. It depends on water depth, waves and seabed slope.",
+       "Clastics: sand, silt and clay followed from source, down rivers, to where they settle ('source to sink').",
+       "Organic matter: buried plant and animal material, which can later become oil and gas (source rock).",
+       "Mixed: all of these interacting in one model."
+      ]
+     },
+     {
+      "heading": "It's used at three stages of exploration",
+      "points": [
+       "Barely explored basins: guessing where source rocks, reservoirs and seals might be when data is scarce.",
+       "Well-explored basins: finding small traps too fine for seismic scans to show.",
+       "Producing fields: mapping small features like lobes, fans and clinoforms that change how fluids flow."
+      ]
+     },
+     {
+      "heading": "It plugs into other tools",
+      "points": [
+       "It makes synthetic seismic images to compare with real ones, and builds reservoir grids.",
+       "CougarFlow tunes the model automatically to match well data and runs risk and sensitivity checks.",
+       "It links to TemisFlow for basin modeling, and to Petrel and DSIS.",
+       "It ships as part of the OpenFlow Suite."
+      ]
+     }
+    ],
+    "takeaways": [
+     "DionisosFlow answers: how were these rock layers laid down, and what is where?",
+     "It's 'forward' modeling: it starts from natural processes and runs time forward.",
+     "Its output, the layers, feeds TemisFlow, which models heat, pressure and oil and gas movement."
+    ],
+    "diagram": {
+     "type": "flow",
+     "title": "How DionisosFlow builds a model",
+     "items": [
+      {
+       "label": "Set the scene",
+       "note": "Sea level, climate, basin shape and sediment supply"
+      },
+      {
+       "label": "Make sediment",
+       "note": "Carbonates grow, rivers bring sand, mud and organic matter"
+      },
+      {
+       "label": "Move and settle it",
+       "note": "Waves, slopes and currents carry and drop sediment"
+      },
+      {
+       "label": "Stack over time",
+       "note": "Repeat for millions of years, layer on layer"
+      },
+      {
+       "label": "Check and export",
+       "note": "Match wells and seismic, then send layers on"
+      }
+     ]
+    },
+    "forDesign": [
+     "Users are geologists building and testing 'what if' scenarios, so expect lots of parameter inputs and side-by-side runs.",
+     "The core output is a 3D block of layers changing through time: design for a time slider and cross-section views, not just maps.",
+     "Calibration is a loop: compare the model with real wells, tweak, rerun. Make the mismatch visible and the rerun easy.",
+     "Four sediment modules (carbonate, clastic, organic, mixed) suggest a modular setup screen where users switch environments on and off.",
+     "Results feed other tools (TemisFlow, Petrel), so export and hand-off states matter."
+    ]
+   }
+  },
+  "temisflow": {
+   "added": 1796375926000,
+   "project": "basin-sample",
+   "section": "reference",
+   "source": "https://www.beicip.com/software/temisflow/",
+   "title": "TemisFlow: modeling heat, pressure and fluids in a basin",
+   "truncated": false,
+   "simple": {
+    "analogy": "Think of the basin as a giant slow oven. TemisFlow works out how hot it got, how long things cooked, and which way the oil and gas bubbled up until something trapped them.",
+    "glossary": [
+     {
+      "meaning": "Simulating a sedimentary basin's history of burial, heat, pressure and fluid movement over geological time.",
+      "term": "Basin modeling"
+     },
+     {
+      "meaning": "A large low area of the Earth's crust that slowly filled with layers of sediment.",
+      "term": "Sedimentary basin"
+     },
+     {
+      "meaning": "How much a source rock has been 'cooked' by heat, which decides if it made oil, gas or nothing.",
+      "term": "Thermal maturity"
+     },
+     {
+      "meaning": "How oil, gas and water move through rock after they form.",
+      "term": "Fluid migration"
+     },
+     {
+      "meaning": "Pressure, volume, temperature: how a fluid behaves, for example oil or gas, under different conditions.",
+      "term": "PVT"
+     },
+     {
+      "meaning": "The standard physics law for how fluids flow through porous rock.",
+      "term": "Darcy flow"
+     },
+     {
+      "meaning": "A rock arrangement where oil or gas collects because a seal stops it moving further.",
+      "term": "Trap"
+     },
+     {
+      "meaning": "The surrounding area whose oil and gas flows into a particular trap.",
+      "term": "Drainage area"
+     },
+     {
+      "meaning": "The pressure of fluids inside the tiny spaces in rock; key for drilling safely.",
+      "term": "Pore pressure"
+     },
+     {
+      "meaning": "The density of drilling fluid, set heavy enough to hold back underground pressure.",
+      "term": "Mud weight"
+     },
+     {
+      "meaning": "A classic model of how the Earth's crust stretches and heats a basin, used to estimate past temperatures.",
+      "term": "McKenzie approach"
+     },
+     {
+      "meaning": "Carbon capture, utilisation and storage: trapping CO₂ and storing it deep underground.",
+      "term": "CCUS"
+     }
+    ],
+    "oneLiner": "TemisFlow is Beicip-Franlab software that simulates heat, pressure and fluid flow inside a sedimentary basin over millions of years, to predict where oil, gas, heat or stored CO₂ will be and how safely you can drill.",
+    "sections": [
+     {
+      "heading": "It picks up where DionisosFlow stops",
+      "points": [
+       "DionisosFlow shows how the rock layers were laid down.",
+       "TemisFlow models what happened inside those layers afterwards: heat, pressure and moving fluids.",
+       "It can take its layers straight from DionisosFlow."
+      ]
+     },
+     {
+      "heading": "Why heat and pressure matter",
+      "points": [
+       "Buried organic matter only turns into oil or gas once it has been heated enough for long enough.",
+       "The oil and gas then move upward until a sealed layer traps them.",
+       "TemisFlow replays that history: did oil form, where did it go, and where is it trapped?"
+      ]
+     },
+     {
+      "heading": "What it calculates",
+      "points": [
+       "Builds the geological story in 1D (one well) up to full 3D, run forward through time.",
+       "Models heat in the sediment and the deeper crust together, for example with the McKenzie approach.",
+       "Links temperature, pressure and fluid movement so they update each other.",
+       "Finds traps and the area that drains into each one, allowing for the basin bending over time."
+      ]
+     },
+     {
+      "heading": "It's used for more than oil and gas",
+      "points": [
+       "Estimating how 'cooked' the rocks are and how much oil or gas may be there.",
+       "Testing CO₂ injection into old fields or salty water layers (carbon capture and storage).",
+       "Predicting underground pressure so drillers choose a safe drilling-fluid weight.",
+       "Mapping underground temperature for geothermal energy, and hydrogen projects."
+      ]
+     },
+     {
+      "heading": "Practical details",
+      "points": [
+       "Runs on a laptop for field work, or on cloud and cluster computers for big models.",
+       "Includes geochemical libraries from IFPen and BP, and CougarFlow for automatic calibration and risk analysis.",
+       "Beicip-Franlab says it has been used on 600+ projects in 80+ countries."
+      ]
+     }
+    ],
+    "takeaways": [
+     "TemisFlow answers: what happened to fluids, heat and pressure inside the rock over time?",
+     "Its main outputs are thermal maturity, oil and gas volumes, pore pressure, temperature and trap locations.",
+     "DionisosFlow builds the layers; TemisFlow models what happens in them."
+    ],
+    "diagram": {
+     "type": "layers",
+     "title": "What TemisFlow tracks in a basin",
+     "items": [
+      {
+       "label": "Burial and layers",
+       "note": "How deep each layer sank and when"
+      },
+      {
+       "label": "Heat",
+       "note": "Temperature history from crust to surface"
+      },
+      {
+       "label": "Pressure",
+       "note": "Fluid pressure in the rock pores"
+      },
+      {
+       "label": "Cooking",
+       "note": "When source rock turned into oil or gas"
+      },
+      {
+       "label": "Migration and traps",
+       "note": "Where oil and gas moved and got stuck"
+      }
+     ]
+    },
+    "forDesign": [
+     "Users run long simulations, so design for setup, waiting, and comparing results, with clear progress and saved scenarios.",
+     "Outputs are maps, cross-sections and well charts over geological time: a shared time control across views will matter.",
+     "The same engine serves oil and gas, CO₂ storage, geothermal and drilling safety: consider entry points or templates per use case.",
+     "Risk and uncertainty results are ranges, not single numbers: plan how to show spread and confidence.",
+     "It runs from a laptop to a cluster, so job status and where a run lives should be obvious."
+    ]
+   }
+  },
+  "sample-requirements": {
+   "added": 1796609990000,
+   "project": "basin-sample",
+   "sample": true,
+   "section": "requirement",
+   "source": "Sample content",
+   "title": "Sample requirements for a basin modeling platform",
+   "truncated": false,
+   "simple": {
+    "oneLiner": "A sample list of eight things a basin modeling platform should do, from building rock layers to CO₂ storage and data exchange.",
+    "analogy": "Like a shopping list for software: each line is something the product must be able to do before you'd buy or build it.",
+    "diagram": {
+     "type": "flow",
+     "title": "The workflow these requirements cover",
+     "items": [
+      {
+       "label": "Build layers",
+       "note": "Simulate deposition over time"
+      },
+      {
+       "label": "Heat and pressure",
+       "note": "Model the basin's history"
+      },
+      {
+       "label": "Find oil, gas, CO₂",
+       "note": "Migration, traps and storage"
+      },
+      {
+       "label": "Check and trust",
+       "note": "Calibrate to wells, show uncertainty"
+      },
+      {
+       "label": "Run and share",
+       "note": "Laptop to cloud, Petrel exchange"
+      }
+     ]
+    },
+    "sections": [
+     {
+      "heading": "Modeling the rocks",
+      "points": [
+       "Simulate how sediment layers form over time.",
+       "Model the basin's temperature and pressure history.",
+       "Predict where oil and gas move and get trapped."
+      ]
+     },
+     {
+      "heading": "New energy uses",
+      "points": [
+       "Support CO₂ storage scenarios."
+      ]
+     },
+     {
+      "heading": "Trusting the results",
+      "points": [
+       "Calibrate automatically against real well data.",
+       "Show risk and uncertainty, not just one answer."
+      ]
+     },
+     {
+      "heading": "Practical needs",
+      "points": [
+       "Run on a laptop and scale up to cloud or cluster.",
+       "Exchange data with Petrel and similar tools."
+      ]
+     }
+    ],
+    "forDesign": [
+     "Each requirement maps to a part of the workflow: use them to sketch the main navigation.",
+     "Calibration and uncertainty need their own views; they are not just settings.",
+     "Running on laptop or cloud means designing job status and long-running tasks."
+    ],
+    "takeaways": [
+     "This list is sample content: swap in your real requirements.",
+     "Eight needs, from geology to IT practicalities.",
+     "The coverage check uses this list."
+    ],
+    "glossary": [
+     {
+      "term": "Requirement",
+      "meaning": "Something the product must do or support."
+     },
+     {
+      "term": "Calibration",
+      "meaning": "Adjusting a model until it matches real measurements, like well data."
+     },
+     {
+      "term": "CCUS",
+      "meaning": "Carbon capture, utilisation and storage: trapping CO₂ and storing it underground."
+     },
+     {
+      "term": "Petrel",
+      "meaning": "A widely used industry software platform for subsurface interpretation and modeling."
+     }
+    ]
+   }
+  }
+ },
+ "originals": {
+  "sample-requirements": "SAMPLE REQUIREMENTS (made up for the sample project; replace with your real list)\n\n1. The platform must simulate how sediment layers are deposited over geological time.\n2. The platform must model temperature and pressure history of the basin.\n3. The platform must predict where oil and gas migrate and get trapped.\n4. The platform must calibrate the model automatically against well data.\n5. The platform must show risk and uncertainty for key results.\n6. The platform must support CO₂ storage scenarios.\n7. The platform must run on a laptop and scale to cloud or cluster.\n8. The platform must exchange data with Petrel and other industry tools."
+ },
+ "coverage": {
+  "basin-sample": {
+   "at": 1796610001000,
+   "sample": true,
+   "summary": "The two references cover different halves: DionisosFlow builds the rock layers, TemisFlow models heat, pressure, oil and gas inside them. Together they cover almost every sample requirement.",
+   "refs": [
+    {
+     "id": "R1",
+     "doc": "dionisosflow",
+     "title": "DionisosFlow"
+    },
+    {
+     "id": "R2",
+     "doc": "temisflow",
+     "title": "TemisFlow"
+    }
+   ],
+   "rows": [
+    {
+     "req": "Simulate how sediment layers are deposited over geological time",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "covered",
+       "note": "Core job: forward stratigraphic modeling in 4D."
+      },
+      {
+       "ref": "R2",
+       "level": "partly",
+       "note": "Takes layer inputs from DionisosFlow rather than simulating deposition itself."
+      }
+     ]
+    },
+    {
+     "req": "Model temperature and pressure history of the basin",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "missing",
+       "note": "Models deposition, not heat or pressure."
+      },
+      {
+       "ref": "R2",
+       "level": "covered",
+       "note": "Fully coupled temperature and pressure modeling."
+      }
+     ]
+    },
+    {
+     "req": "Predict where oil and gas migrate and get trapped",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "missing",
+       "note": "Stops at source rock properties; no migration."
+      },
+      {
+       "ref": "R2",
+       "level": "covered",
+       "note": "Map-based or Darcy migration computes traps and drainage areas."
+      }
+     ]
+    },
+    {
+     "req": "Calibrate the model automatically against well data",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "covered",
+       "note": "Automatic calibration to well data via CougarFlow."
+      },
+      {
+       "ref": "R2",
+       "level": "covered",
+       "note": "Automatic calibration via CougarFlow."
+      }
+     ]
+    },
+    {
+     "req": "Show risk and uncertainty for key results",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "covered",
+       "note": "Risk and sensitivity analysis via CougarFlow."
+      },
+      {
+       "ref": "R2",
+       "level": "covered",
+       "note": "Probabilistic uncertainty for maps and wells via CougarFlow."
+      }
+     ]
+    },
+    {
+     "req": "Support CO₂ storage scenarios",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "missing",
+       "note": "CCUS is not mentioned; focus is sediment architecture."
+      },
+      {
+       "ref": "R2",
+       "level": "covered",
+       "note": "Injection scenarios for depleted fields and saline aquifers."
+      }
+     ]
+    },
+    {
+     "req": "Run on a laptop and scale to cloud or cluster",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "unclear",
+       "note": "The page doesn't say where it runs."
+      },
+      {
+       "ref": "R2",
+       "level": "covered",
+       "note": "Laptop for fieldwork, cloud or cluster for big models."
+      }
+     ]
+    },
+    {
+     "req": "Exchange data with Petrel and other industry tools",
+     "results": [
+      {
+       "ref": "R1",
+       "level": "covered",
+       "note": "Direct links to Petrel and DSIS."
+      },
+      {
+       "ref": "R2",
+       "level": "partly",
+       "note": "Reaches Petrel and DSIS only through DionisosFlow."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

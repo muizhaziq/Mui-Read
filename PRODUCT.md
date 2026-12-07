@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: one self-contained HTML page published as a Claude artifact, using the artifact runtime's `db` (saved library) and `sample` (asks Claude) capabilities. No framework; libraries only from cdnjs.
+Nuxt 4 (Vue) single-page app with Tailwind CSS v4, deployed on Vercel. Library saved in the browser (localStorage); Claude features run through a Nuxt server route (`server/api/claude.post.ts`) using the Anthropic API.
 
 ## Users
 

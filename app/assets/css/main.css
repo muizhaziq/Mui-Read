@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* Palette: cool paper and charcoal ink, red as the one brand colour.
+   Section colours are the binder's divider tabs and only appear on tabs. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f3f4, #161719);
+  --panel: light-dark(#ffffff, #212226);
+  --panel2: light-dark(#ececef, #1b1c1f);
+  --ink: light-dark(#1c1d21, #ececee);
+  --mute: light-dark(#585a63, #a3a5ad);
+  --line: light-dark(#dcdce1, #33353b);
+
+  --accent: light-dark(#c8102e, #ff4a5c);
+  --on-accent: light-dark(#ffffff, #1a0609);
+  --accent-soft: light-dark(#fbe8eb, #3b1d22);
+
+  --c-ov: var(--accent);   --t-ov: var(--on-accent);
+  --c-pr: light-dark(#2b2d33, #c9cace); --t-pr: light-dark(#ffffff, #161719);
+  --c-rq: light-dark(#f0aa16, #f5b73a); --t-rq: #231a00;
+  --c-rf: light-dark(#0e7a70, #38bfaf); --t-rf: light-dark(#ffffff, #04201c);
+  --c-ot: light-dark(#8a8c94, #6e7078); --t-ot: #ffffff;
+
+  --ok: light-dark(#1d8048, #4cc27f);
+  --warn: light-dark(#c27c00, #f5b73a);
+  --bad: var(--accent);
+
+  --sc: var(--accent);
+  --st: var(--on-accent);
+  --rs: 17px;
+}
+
+@theme inline {
+  --font-sans: Onest, ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-sc: var(--sc);
+  --color-st: var(--st);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --radius-ctl: 10px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.s-overview    { --sc: var(--c-ov); --st: var(--t-ov); }
+.s-proposal    { --sc: var(--c-pr); --st: var(--t-pr); }
+.s-requirement { --sc: var(--c-rq); --st: var(--t-rq); }
+.s-reference   { --sc: var(--c-rf); --st: var(--t-rf); }
+.s-compare     { --sc: var(--accent); --st: var(--on-accent); }
+.s-other       { --sc: var(--c-ot); --st: var(--t-ot); }
+
+@layer base {
+  * { min-width: 0; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-x: clip;
+    scrollbar-color: var(--line) transparent;
+    caret-color: var(--accent);
+  }
+  h1, h2, h3, h4 { @apply font-medium; line-height: 1.2; text-wrap: balance; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-ctl border border-line bg-panel px-4 font-medium whitespace-nowrap select-none;
+    @apply transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[.97];
+    @apply hover:border-mute disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 disabled:hover:border-line;
+  }
+  .btn-pri {
+    @apply border-accent bg-accent text-on-accent;
+    @apply hover:border-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)];
+  }
+  .btn-ghost { @apply border-transparent bg-transparent hover:border-transparent hover:bg-panel2; }
+  .btn-sm { @apply min-h-8 px-3 text-sm; }
+  .field { @apply min-h-10 rounded-ctl border border-line bg-panel px-3 py-2 text-base; }
+
+  /* Signature: the divider tab. Every document wears its section's tab. */
+  .tabbed { position: relative; }
+  .tabbed::before {
+    content: attr(data-tab);
+    position: absolute;
+    top: -24px;
+    left: var(--tab-x, -1px);
+    height: 24px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 8px 8px 0 0;
+    background: var(--sc);
+    color: var(--st);
+  }
+
+  .skel { @apply my-3 h-3.5 rounded-md bg-panel2; animation: skel 1.2s ease-in-out infinite alternate; }
+}
+
+@keyframes skel { to { opacity: 0.45; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.rise { animation: rise 240ms var(--ease-out) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+dialog[open] { animation: pop 200ms var(--ease-out); }
+dialog::backdrop { background: rgb(15 16 18 / 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
