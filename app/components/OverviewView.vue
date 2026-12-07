@@ -62,7 +62,7 @@ const hubDiagram = computed<Diagram>(() => ({ type: 'hub', title: 'The main part
         <div class="s-overview"><DiagramFigure :diagram="hubDiagram" /></div>
         <div v-if="sm.openQuestions?.length" class="mt-8">
           <h3 class="mb-3 text-lg">Questions to clear up</h3>
-          <ul class="mt-2 list-disc pl-5"><li v-for="q in sm.openQuestions" :key="q" class="my-1">{{ q }}</li></ul>
+          <ul class="mt-2 list-disc pl-5"><li v-for="(q, i) in sm.openQuestions" :key="i" class="my-1">{{ q }}</li></ul>
         </div>
         <p class="mt-6 flex flex-wrap items-center gap-2 text-[13px] text-mute">
           <span>{{ sm.sample ? 'Sample summary written by Claude from the sample documents. ' : '' }}Written {{ day(project?.summaryAt) }} from {{ plural(pdocs.length, 'document') }}</span>

@@ -8,10 +8,17 @@ export function errMsg(e: any): string {
   const status = e?.statusCode ?? e?.status
   if (e?.name === 'AbortError') return ''
   if (code === 'rate_limited' || status === 429) return 'Claude is busy. Wait a minute and try again.'
+  if (code === 'overloaded') return 'Claude is overloaded right now. Try again in a few minutes.'
+  if (code === 'no_credit') return 'The Claude account behind this site is out of credit. Top it up in the Anthropic Console.'
   if (code === 'not_configured' || code === 'bad_key') return 'Claude isn’t set up on this site yet. Add ANTHROPIC_API_KEY to the deployment.'
   if (code === 'refused') return 'Claude declined this one. Try different text.'
-  if (status === 413) return 'That is too big to send. Try a smaller file or paste part of the text.'
+  if (code === 'too_large' || status === 413) return 'That is too much to send at once. Try a smaller file, or fewer documents in this project.'
+  if (code === 'too_long') return 'Claude’s answer was too long to finish. Try a shorter document, or fewer documents in this project.'
   if (code === 'bad_json') return 'Claude’s answer came back garbled. Please try again.'
+  if (code === 'bad_image') return 'That image format isn’t supported. Use PNG, JPEG, WebP or GIF.'
+  if (code === 'bad_request') return 'Claude couldn’t read that. Check the file or text and try again.'
+  // fetch() rejects with a TypeError when the network fails
+  if (e instanceof TypeError) return 'Couldn’t reach the server. Check your connection and try again.'
   if (e instanceof Error && !status && e.message) return e.message
   return 'Something went wrong. Please try again.'
 }
@@ -44,10 +51,17 @@ export function useClaude() {
     const reader = res.body!.getReader()
     const dec = new TextDecoder()
     let text = ''
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      text += dec.decode(value, { stream: true })
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        text += dec.decode(value, { stream: true })
+        opts.onText(text)
+      }
+    } catch (e) {
+      // Keep what already arrived; say it may be cut short.
+      if (!text || (e as Error)?.name === 'AbortError') throw e
+      text += '\n\n[The connection dropped, so this answer may be cut short. Ask again to get the rest.]'
       opts.onText(text)
     }
     return text

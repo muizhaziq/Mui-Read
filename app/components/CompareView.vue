@@ -5,17 +5,25 @@ const { pdocs, coverage: cov, runCoverage, openAdd, progress, claude } = useDesk
 const reqs = computed(() => pdocs.value.filter(d => d.section === 'requirement'))
 const refs = computed(() => pdocs.value.filter(d => d.section === 'reference'))
 const ready = computed(() => reqs.value.length > 0 && refs.value.length > 0)
-const stale = computed(() => !!cov.value && [...reqs.value, ...refs.value].some(d => (d.added || 0) > (cov.value!.at || 0)))
+// Out of date when the set of requirement and reference documents changed since the check
+// (added, deleted, moved to another section or project), or when the check predates them.
+const stale = computed(() => {
+  const c = cov.value
+  if (!c) return false
+  const now = [...reqs.value, ...refs.value].map(d => d.id).sort().join('|')
+  if (c.docs) return now !== [...c.docs].sort().join('|')
+  return [...reqs.value, ...refs.value].some(d => (d.added || 0) > (c.at || 0))
+})
 const perRef = computed(() => arr<Coverage['refs'][number]>(cov.value?.refs).map(r => {
   const c: Counts = { ok: 0, pt: 0, no: 0, un: 0 }
   arr<Coverage['rows'][number]>(cov.value?.rows).forEach(row => {
     const x = row.results.find(y => y.ref === r.id)
-    c[(LV[x?.level as Level] || LV.unclear).k]++
+    c[(x && Object.hasOwn(LV, x.level) ? LV[x.level] : LV.unclear).k]++
   })
   return { r, c }
 }))
 const cell = (row: Coverage['rows'][number], ref: string) => row.results.find(y => y.ref === ref) || { level: 'unclear' as Level, note: '' }
-const canRun = computed(() => claude.available.value && !progress.covering)
+const canRun = computed(() => claude.available.value && !progress.value.covering)
 </script>
 
 <template>
@@ -50,7 +58,7 @@ const canRun = computed(() => claude.available.value && !progress.covering)
 
     <template v-else>
       <div v-if="stale" class="mt-5 flex flex-wrap items-center gap-3 rounded-ctl bg-accent-soft px-4 py-3 text-sm">
-        <AppIcon name="refresh" />Documents were added after this check
+        <AppIcon name="refresh" />Documents changed after this check
         <button class="btn btn-sm" :disabled="!canRun" @click="runCoverage">Check again</button>
       </div>
 
@@ -87,7 +95,7 @@ const canRun = computed(() => claude.available.value && !progress.covering)
               <td class="px-3 py-3 align-top font-medium sm:w-[34%] max-sm:px-0 max-sm:py-1">{{ row.req }}</td>
               <td v-for="r in cov.refs" :key="r.id" class="px-3 py-3 align-top max-sm:px-0 max-sm:py-1">
                 <span class="mb-1 block text-xs text-mute sm:hidden">{{ r.title }}</span>
-                <span class="flex items-center gap-2 text-[13px] font-medium"><LevelIcon :level="cell(row, r.id).level" />{{ (LV[cell(row, r.id).level] || LV.unclear).label }}</span>
+                <span class="flex items-center gap-2 text-[13px] font-medium"><LevelIcon :level="cell(row, r.id).level" />{{ (Object.hasOwn(LV, cell(row, r.id).level) ? LV[cell(row, r.id).level] : LV.unclear).label }}</span>
                 <small v-if="cell(row, r.id).note" class="mt-1 block text-[13px] leading-snug text-mute">{{ cell(row, r.id).note }}</small>
               </td>
             </tr>

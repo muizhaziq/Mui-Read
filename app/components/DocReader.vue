@@ -110,7 +110,7 @@ const original = computed(() => lib.originals[props.doc.id] || 'No original text
     <div v-if="s.glossary?.length" class="mt-8">
       <h3 class="mb-3 text-[19px]">Words you’ll see</h3>
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-x-6">
-        <div v-for="g in s.glossary" :key="g.term" class="border-b border-line py-3">
+        <div v-for="(g, i) in s.glossary" :key="i" class="border-b border-line py-3">
           <b class="block text-[.95em] font-medium">{{ g.term }}</b>
           <span class="text-[.86em] text-mute">{{ g.meaning }}</span>
         </div>

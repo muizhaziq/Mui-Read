@@ -10,9 +10,25 @@ const load = (src: string) =>
     const s = document.createElement('script')
     s.src = src
     s.onload = () => ok()
-    s.onerror = () => no(new Error('Could not load the reader for this file type'))
+    s.onerror = () => {
+      // Forget the failure so the next try loads it again.
+      delete libs[src]
+      s.remove()
+      no(new Error('Could not load the reader for this file type. Check your connection and try again.'))
+    }
     document.head.appendChild(s)
   }))
+
+/** The image's real format from its first bytes; the file extension can lie. */
+async function sniffImage(f: File): Promise<ImagePart['media_type'] | null> {
+  const b = new Uint8Array(await f.slice(0, 12).arrayBuffer())
+  const at = (i: number, ...v: number[]) => v.every((x, j) => b[i + j] === x)
+  if (at(0, 0x89, 0x50, 0x4e, 0x47)) return 'image/png'
+  if (at(0, 0xff, 0xd8, 0xff)) return 'image/jpeg'
+  if (at(0, 0x47, 0x49, 0x46, 0x38)) return 'image/gif'
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'image/webp'
+  return null
+}
 
 const PDF = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/'
 const MAMMOTH = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'
@@ -31,11 +47,11 @@ export async function readFile(f: File, prog: (t: string) => void): Promise<Read
   const n = f.name.toLowerCase()
   const w = window as any
 
-  const img = n.match(/\.(png|jpe?g|webp|gif)$/)
-  if (img) {
+  if (/\.(png|jpe?g|webp|gif)$/.test(n)) {
     if (f.size > MAX_IMAGE) throw new Error('That screenshot is over 3 MB. Crop it or save it as a JPEG first.')
-    const ext = img[1] === 'jpg' ? 'jpeg' : img[1]
-    return { text: '', image: { media_type: `image/${ext}` as ImagePart['media_type'], data: await toBase64(f) } }
+    const media_type = await sniffImage(f)
+    if (!media_type) throw new Error('That image format isn’t supported. Use PNG, JPEG, WebP or GIF.')
+    return { text: '', image: { media_type, data: await toBase64(f) } }
   }
 
   if (n.endsWith('.pdf')) {

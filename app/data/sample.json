@@ -567,6 +567,11 @@
       }
      ]
     }
+   ],
+   "docs": [
+    "sample-requirements",
+    "dionisosflow",
+    "temisflow"
    ]
   }
  }

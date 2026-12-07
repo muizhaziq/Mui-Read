@@ -36,7 +36,11 @@ const ui = reactive({
   rs: hasLS ? ls.get('erd-rs', 17) : 17,
 })
 const dialogs = reactive({ add: false, addSec: null as SectionKey | null, proj: false, editing: null as Project | null })
-const progress = reactive({ summary: '', summarising: false, cover: '', covering: false })
+// Progress of Claude runs, kept per project so one project's run never shows on another.
+type Progress = { summary: string; summarising: boolean; cover: string; covering: boolean }
+const IDLE: Progress = Object.freeze({ summary: '', summarising: false, cover: '', covering: false })
+const progressBy = reactive<Record<string, Progress>>({})
+const progressFor = (pid: string) => (progressBy[pid] ||= { ...IDLE })
 
 let saveQueued = false
 watch(lib, () => {
@@ -69,6 +73,10 @@ const project = computed(() => projects.value.find(p => p.id === ui.pid))
 const pdocs = computed(() => docs.value.filter(d => (d.project || '') === (ui.pid === '_loose' ? '' : ui.pid)))
 const coverage = computed(() => (ui.pid ? lib.coverage[ui.pid] : undefined))
 const openDoc = computed(() => (ui.doc ? docs.value.find(d => d.id === ui.doc) : undefined))
+const progress = computed<Progress>(() => (ui.pid && progressBy[ui.pid]) || IDLE)
+
+/** Share a character budget across documents so a big project can't overflow the prompt. */
+const share = (total: number, n: number, cap: number) => Math.min(cap, Math.floor(total / Math.max(1, n)))
 
 const newest = (a: Doc[]) => [...a].sort((x, y) => (y.added || 0) - (x.added || 0))
 const sectionDocs = (k: SectionKey) => newest(pdocs.value.filter(d => (d.section || 'other') === k))
@@ -119,10 +127,13 @@ async function addDocument(got: ReadResult, opts: { section: SectionKey; project
 
 async function writeSummary() {
   const p = project.value
-  if (!p || progress.summarising) return
-  progress.summarising = true
-  progress.summary = 'Claude is reading every document in this project…'
-  const ds = pdocs.value.map(d => `[${SEC[d.section]?.l || 'Other'}] ${d.title}\n${JSON.stringify(d.simple || {}).slice(0, 6000)}`).join('\n\n')
+  if (!p) return
+  const pg = progressFor(p.id)
+  if (pg.summarising) return
+  pg.summarising = true
+  pg.summary = 'Claude is reading every document in this project…'
+  const per = share(120000, pdocs.value.length, 6000)
+  const ds = pdocs.value.map(d => `[${SEC[d.section]?.l || 'Other'}] ${d.title}\n${JSON.stringify(d.simple || {}).slice(0, per)}`).join('\n\n')
   try {
     const r = await claude.json<any>(`You explain a product to a new team member. ${READER}\nPROJECT NAME: ${p.name}\nPROJECT NOTE: ${p.intro || '(none)'}\nDOCUMENT SUMMARIES:\n${ds}\n\nReturn JSON only: {"oneLiner": what the product is in one plain sentence (max 35 words), "whatItIs": 2 to 3 plain sentences on what it does, "whoItsFor": 1 to 2 sentences on who uses it and for what, "parts": 3 to 6 items of {"label": a main part or module in max 4 words, "note": max 12 words}, "openQuestions": 2 to 5 things the documents leave unclear that a designer should ask about}. Where the documents are only references (other companies' products), say the product is still being defined and describe what the references show.`)
     const summary: ProjectSummary = {
@@ -132,44 +143,49 @@ async function writeSummary() {
     }
     const target = lib.projects[p.id]
     if (target) Object.assign(target, { summary, summaryAt: Date.now() })
-    progress.summary = ''
+    pg.summary = ''
   } catch (e) {
-    progress.summary = errMsg(e)
+    pg.summary = errMsg(e)
   } finally {
-    progress.summarising = false
+    pg.summarising = false
   }
 }
 
 async function runCoverage() {
   const pid = ui.pid
-  if (!pid || progress.covering) return
+  if (!pid) return
+  const pg = progressFor(pid)
+  if (pg.covering) return
   const reqs = pdocs.value.filter(d => d.section === 'requirement')
   const refs = pdocs.value.filter(d => d.section === 'reference')
-  progress.covering = true
-  progress.cover = `Claude is checking your requirements against ${plural(refs.length, 'reference')}. This takes a minute or two…`
+  pg.covering = true
+  pg.cover = `Claude is checking your requirements against ${plural(refs.length, 'reference')}. This takes a minute or two…`
   try {
     const reqTxt = reqs.map(d => `### ${d.title}\n${(lib.originals[d.id] || '').slice(0, 20000) || JSON.stringify(d.simple)}`).join('\n\n').slice(0, 45000)
-    const refTxt = refs.map((d, i) => `### R${i + 1}: ${d.title}\nSUMMARY: ${JSON.stringify(d.simple || {}).slice(0, 5000)}\nORIGINAL: ${(lib.originals[d.id] || '').slice(0, 10000)}`).join('\n\n')
+    const per = share(140000, refs.length, 15000)
+    const refTxt = refs.map((d, i) => `### R${i + 1}: ${d.title}\nSUMMARY: ${JSON.stringify(d.simple || {}).slice(0, Math.floor(per / 3))}\nORIGINAL: ${(lib.originals[d.id] || '').slice(0, per - Math.floor(per / 3))}`).join('\n\n')
     const r = await claude.json<any>(`You check product requirements against reference products. ${READER}\n\nREQUIREMENT DOCUMENTS:\n${reqTxt}\n\nREFERENCE PRODUCTS:\n${refTxt}\n\nList the distinct requirements (at most 15, each rewritten as one plain sentence of max 20 words). For each, judge every reference R1..R${refs.length}: "covered" (the reference clearly does it), "partly" (does some of it, or only with another product), "missing" (the material shows it doesn't, or it is clearly outside its job), or "unclear" (the material doesn't say). Judge only from the material given.\nReturn JSON only: {"summary": 1 to 2 plain sentences on the overall picture, "rows": [{"req": string, "results": [{"ref": "R1", "level": "covered|partly|missing|unclear", "note": why, max 18 words}]}]}`, { tier: 'complex' })
+    if (!lib.projects[pid]) return // the project was deleted while Claude was checking
     lib.coverage[pid] = {
       at: Date.now(),
+      docs: [...reqs, ...refs].map(d => d.id),
       summary: str(r?.summary),
       refs: refs.map((d, i) => ({ id: 'R' + (i + 1), doc: d.id, title: d.title.split(':')[0]! })),
       rows: arr<any>(r?.rows).slice(0, 15).map(x => ({
         req: str(x?.req),
-        results: arr<any>(x?.results).map(y => ({ ref: str(y?.ref), level: (y?.level in LV ? y.level : 'unclear') as Level, note: str(y?.note) })),
+        results: arr<any>(x?.results).map(y => ({ ref: str(y?.ref), level: (Object.hasOwn(LV, y?.level) ? y.level : 'unclear') as Level, note: str(y?.note) })),
       })).filter(x => x.req),
     }
-    progress.cover = ''
+    pg.cover = ''
   } catch (e) {
-    progress.cover = errMsg(e)
+    pg.cover = errMsg(e)
   } finally {
-    progress.covering = false
+    pg.covering = false
   }
 }
 
 async function askAbout(d: Doc, question: string, onText: (t: string) => void, signal: AbortSignal) {
-  const others = pdocs.value.filter(x => x.id !== d.id).map(x => `- [${SEC[x.section]?.l || 'Other'}] ${x.title}: ${str(x.simple?.oneLiner)}`).join('\n') || '(none)'
+  const others = pdocs.value.filter(x => x.id !== d.id).map(x => `- [${SEC[x.section]?.l || 'Other'}] ${x.title}: ${str(x.simple?.oneLiner)}`).join('\n').slice(0, 20000) || '(none)'
   const prompt = `You are a patient tutor. ${READER} Answer the question in plain text (no markdown symbols), short paragraphs, under 220 words unless asked for more. Base the answer on the document. If it doesn't cover something, say so, then give general background clearly labelled as general knowledge.\n\nPROJECT: ${project.value?.name || 'none'}\nDOCUMENT (${SEC[d.section]?.l || 'Other'}): ${d.title}\nPLAIN SUMMARY: ${JSON.stringify(d.simple || {})}\nORIGINAL TEXT (may be cut short):\n${(lib.originals[d.id] || '').slice(0, 45000) || '(not available)'}\n\nOTHER DOCUMENTS IN THIS PROJECT:\n${others}\n\nQUESTION: ${question}`
   return claude.stream(prompt, { signal, onText })
 }

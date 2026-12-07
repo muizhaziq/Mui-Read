@@ -37,6 +37,8 @@ export interface ProjectSummary {
 export interface Project { id: string; name: string; intro?: string; added: number; summary?: ProjectSummary; summaryAt?: number }
 export interface Coverage {
   at: number
+  /** Ids of the requirement and reference documents the check was run on */
+  docs?: string[]
   sample?: boolean
   summary: string
   refs: { id: string; doc: string; title: string }[]
@@ -68,7 +70,7 @@ export const plural = (n: number, one: string, many = one + 's') => `${n} ${n ==
 export type Counts = { ok: number; pt: number; no: number; un: number }
 export function covCounts(cov?: Coverage | null): Counts {
   const c: Counts = { ok: 0, pt: 0, no: 0, un: 0 }
-  arr<Coverage['rows'][number]>(cov?.rows).forEach(r => arr<{ level: Level }>(r.results).forEach(x => { c[(LV[x.level] || LV.unclear).k]++ }))
+  arr<Coverage['rows'][number]>(cov?.rows).forEach(r => arr<{ level: Level }>(r.results).forEach(x => { c[(Object.hasOwn(LV, x.level) ? LV[x.level] : LV.unclear).k]++ }))
   return c
 }
 
