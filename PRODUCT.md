@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Nuxt 4 (Vue) single-page app with Tailwind CSS v4, deployed on Vercel. Library saved in the browser (localStorage); Claude features run through a Nuxt server route (`server/api/claude.post.ts`) using the Anthropic API.
+Nuxt 4 (Vue) single-page app with Tailwind CSS v4, deployed on Vercel. Library saved in the browser (localStorage). No API: each Claude step copies a prompt for the user's own Claude.ai chat and reads the JSON reply they paste back.
 
 ## Users
 

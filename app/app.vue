@@ -1,11 +1,5 @@
 <script setup lang="ts">
-const { ui, openDoc, openProj, claude } = useDesk()
-
-onMounted(async () => {
-  await claude.check()
-  if (!claude.available.value) ui.status = 'Saved in this browser only. Adding documents and asking questions need Claude, which isn’t set up on this site yet.'
-  else ui.status = ''
-})
+const { ui, openDoc, openProj } = useDesk()
 
 // Scroll back to the tabs when a document opens.
 const tabsTop = ref<HTMLElement>()
@@ -34,7 +28,7 @@ const view = computed(() => {
         class="min-h-[420px] border border-line bg-panel p-[clamp(20px,3vw,36px)]"
         :class="ui.pid ? 'rounded-b-2xl border-t-0' : 'rounded-2xl'"
       >
-        <div :key="view + (ui.doc || '')" class="rise">
+        <div :key="view + (ui.doc || '') + ui.pid" class="rise">
           <div v-if="view === 'start'" class="mx-auto my-5 max-w-[620px] rounded-2xl border-[1.5px] border-dashed border-line p-8 text-center">
             <h3 class="mb-2 text-[19px]">Create a project to begin</h3>
             <p class="mx-auto mb-4 max-w-[52ch] text-mute">Name the product you’re working on. Then add its documents. Each one is turned into a short plain-language read with a diagram.</p>

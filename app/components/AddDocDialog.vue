@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { ui, dialogs, projects, addDocument } = useDesk()
+import type { ReadResult } from '~/utils/readFile'
+
+const { ui, dialogs, projects, docPrompt, saveDoc } = useDesk()
 
 const el = ref<HTMLDialogElement>()
 const fileInput = ref<HTMLInputElement>()
@@ -9,51 +11,49 @@ const source = ref('')
 const project = ref('')
 const section = ref<SectionKey>('reference')
 const prog = ref('')
-const busy = ref(false)
 const over = ref(false)
+const isImage = computed(() => !!file.value && /\.(png|jpe?g|webp|gif)$/i.test(file.value.name))
+// The document as read when the prompt was copied; saved with Claude's reply.
+let got: ReadResult | null = null
 
 watch(() => dialogs.add, (open) => {
   if (!open) { el.value?.open && el.value.close(); return }
-  file.value = null; paste.value = ''; source.value = ''; prog.value = ''
+  file.value = null; paste.value = ''; source.value = ''; prog.value = ''; got = null
   if (fileInput.value) fileInput.value.value = ''
   project.value = ui.pid && ui.pid !== '_loose' ? ui.pid : ''
   section.value = dialogs.addSec || (SEC[ui.tab as SectionKey] ? (ui.tab as SectionKey) : 'reference')
   nextTick(() => el.value?.showModal())
 })
 
-function close() { if (!busy.value) dialogs.add = false }
-function onCancel(e: Event) { e.preventDefault(); close() }
-function pick(f?: File | null) { if (f) { file.value = f; prog.value = '' } }
+function pick(f?: File | null) { if (f) file.value = f }
+watch([file, paste], () => { got = null })
 
-async function go() {
-  if (busy.value) return
+async function build() {
   const pasted = paste.value.trim()
-  if (!file.value && !pasted) { prog.value = 'Choose a file or paste some text first.'; return }
-  busy.value = true
-  try {
-    const got = file.value ? await readFile(file.value, t => { prog.value = t }) : { text: pasted }
-    if (!('image' in got && got.image) && got.text.trim().length < 40) throw new Error('There’s almost no readable text in that. For a scanned PDF, add screenshots of the pages instead.')
-    prog.value = 'Claude is reading and simplifying it. Long documents take up to a minute…'
-    await addDocument(got, { section: section.value, project: project.value, source: source.value.trim() || (file.value ? file.value.name : 'Pasted text') })
-    busy.value = false
-    dialogs.add = false
-  } catch (e) {
-    prog.value = errMsg(e)
-  } finally {
-    busy.value = false
-  }
+  if (!file.value && !pasted) throw new Error('Choose a file or paste some text first.')
+  const read = file.value ? await readFile(file.value, t => { prog.value = t }) : { text: pasted }
+  prog.value = ''
+  if (!read.image && read.text.trim().length < 40) throw new Error('There’s almost no readable text in that. For a scanned PDF, use screenshots of the pages instead.')
+  got = read
+  return docPrompt(read, section.value)
+}
+
+function apply(reply: unknown) {
+  if (!got) throw new Error('Copy the prompt first, so the site knows which document this reply is for.')
+  saveDoc(got, { section: section.value, project: project.value, source: source.value.trim() || (file.value ? file.value.name : 'Pasted text') }, reply)
+  dialogs.add = false
 }
 </script>
 
 <template>
   <dialog
     ref="el" aria-labelledby="dAddT"
-    class="m-auto w-[min(640px,calc(100%-24px))] rounded-2xl border-0 bg-panel p-6 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/.45)] sm:p-7"
-    @cancel="onCancel" @close="dialogs.add = false"
+    class="m-auto max-h-[calc(100dvh-32px)] w-[min(680px,calc(100%-24px))] overflow-y-auto rounded-2xl border-0 bg-panel p-6 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/.45)] sm:p-7"
+    @close="dialogs.add = false"
   >
-    <form class="flex flex-col gap-3" @submit.prevent="go">
+    <div class="flex flex-col gap-3">
       <h2 id="dAddT" class="text-[22px]">Add a document</h2>
-      <p class="m-0 text-sm text-mute">Drop a file or paste text. You get a plain-language version, a diagram, key terms and what it means for your design.</p>
+      <p class="m-0 text-sm text-mute">Drop a file or paste text. Claude, in your own Claude.ai chat, turns it into a plain-language version with a diagram, key terms and what it means for your design.</p>
 
       <div
         tabindex="0" role="button" aria-label="Choose a file to add"
@@ -69,7 +69,7 @@ async function go() {
 
       <label class="flex flex-col gap-1">
         <span class="text-[13px] font-medium">Or paste the text</span>
-        <textarea v-model="paste" class="field min-h-32 resize-y" placeholder="A web page, proposal, requirement list or anything else" />
+        <textarea v-model="paste" class="field min-h-28 resize-y" placeholder="A web page, proposal, requirement list or anything else" />
       </label>
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -98,13 +98,15 @@ async function go() {
         </div>
       </fieldset>
 
-      <p class="m-0 text-sm text-mute">This page can’t open websites by itself. Copy a page’s text into the box instead.</p>
-      <p class="m-0 min-h-[1.4em] text-sm font-medium text-accent" role="status">{{ prog }}</p>
+      <ClaudeHandoff
+        :build="build" :apply="apply" apply-label="Make it easy to read"
+        :note="isImage ? 'Attach your screenshot to that chat too' : ''"
+      />
+      <p v-if="prog" class="m-0 text-sm text-mute" role="status">{{ prog }}</p>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button class="btn" type="button" :disabled="busy" @click="close">Cancel</button>
-        <button class="btn btn-pri" type="submit" :disabled="busy">Make it easy to read</button>
+      <div class="flex justify-end">
+        <button class="btn" type="button" @click="dialogs.add = false">Cancel</button>
       </div>
-    </form>
+    </div>
   </dialog>
 </template>

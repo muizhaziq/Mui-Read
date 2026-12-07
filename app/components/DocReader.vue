@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One document as an easy read: summary, analogy, diagram, points, design notes, glossary, questions.
 const props = defineProps<{ doc: Doc }>()
-const { ui, lib, projects, updateDoc, deleteDoc, setRs, askAbout, claude } = useDesk()
+const { ui, lib, projects, updateDoc, deleteDoc, setRs, questionPrompt } = useDesk()
 
 const s = computed(() => props.doc.simple || {})
 const sec = computed(() => props.doc.section || 'other')
@@ -32,18 +32,16 @@ function del() {
 // questions
 const CHIPS = ['Explain it like I am new to this field', 'Which screens and user tasks does this imply?', 'How does this connect to the other documents in this project?', 'What should I ask an expert about this?']
 const question = ref('')
-const answer = ref('')
-let ctl: AbortController | null = null
+const asked = ref('')
+const manualPrompt = ref('')
+// The question and the whole document go into one prompt; the answer stays in the Claude.ai chat.
 async function ask(q: string) {
   if (!q.trim()) return
-  ctl?.abort()
-  ctl = new AbortController()
-  answer.value = 'Thinking…'
-  try { await askAbout(props.doc, q, t => { answer.value = t }, ctl.signal) }
-  catch (e) { const m = errMsg(e); if (m) answer.value = m }
+  const prompt = questionPrompt(props.doc, q.trim())
+  if (await copyText(prompt)) { asked.value = q.trim(); manualPrompt.value = '' }
+  else { asked.value = ''; manualPrompt.value = prompt }
 }
-onBeforeUnmount(() => ctl?.abort())
-watch(() => props.doc.id, () => { ctl?.abort(); answer.value = ''; question.value = '' })
+watch(() => props.doc.id, () => { asked.value = ''; manualPrompt.value = ''; question.value = '' })
 
 const original = computed(() => lib.originals[props.doc.id] || 'No original text was saved for this one.')
 </script>
@@ -120,14 +118,21 @@ const original = computed(() => lib.originals[props.doc.id] || 'No original text
     <div class="mt-8">
       <h3 class="mb-3 text-[19px]">Ask about this document</h3>
       <div class="mb-3 flex flex-wrap gap-2">
-        <button v-for="c in CHIPS" :key="c" class="btn btn-sm font-normal" :disabled="!claude.available.value" @click="ask(c)">{{ c }}</button>
+        <button v-for="c in CHIPS" :key="c" class="btn btn-sm font-normal" @click="ask(c)">{{ c }}</button>
       </div>
       <form class="flex flex-wrap gap-2" @submit.prevent="ask(question)">
         <input v-model="question" class="field flex-[1_1_240px]" placeholder="Ask in plain words" aria-label="Your question">
-        <button class="btn btn-pri" :disabled="!claude.available.value">Ask</button>
+        <button class="btn btn-pri"><AppIcon name="copy" />Copy for Claude</button>
       </form>
-      <p v-if="claude.available.value === false" class="mt-2 text-sm text-mute">Questions need Claude, which isn’t set up on this site yet</p>
-      <div v-if="answer" class="mt-3 max-w-[75ch] rounded-xl bg-panel2 px-4 py-4 whitespace-pre-wrap" role="status">{{ answer }}</div>
+      <p class="mt-2 mb-0 text-sm text-mute">Each button copies your question with this whole document. Paste it into a Claude.ai chat to get the answer</p>
+      <div v-if="asked" class="mt-3 flex max-w-[75ch] flex-wrap items-center gap-3 rounded-xl bg-panel2 px-4 py-3" role="status">
+        <span class="flex-1">Copied “{{ asked }}”. Paste it into a new chat</span>
+        <a class="btn btn-sm" :href="CLAUDE_URL" target="_blank" rel="noopener">Open Claude.ai<AppIcon name="external" :size="16" /></a>
+      </div>
+      <template v-if="manualPrompt">
+        <p class="mt-3 mb-1 text-sm text-mute">Your browser blocked copying. Select all of this and copy it</p>
+        <textarea readonly :value="manualPrompt" class="field h-28 w-full resize-y font-mono text-xs" @focus="($event.target as HTMLTextAreaElement).select()" />
+      </template>
     </div>
 
     <details class="mt-8">

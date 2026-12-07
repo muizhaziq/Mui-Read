@@ -3,7 +3,6 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   // The app keeps its library in the browser (localStorage), so it renders on the client only.
-  // Server routes under server/api still run on Vercel as functions.
   ssr: false,
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
@@ -22,9 +21,5 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap' },
       ],
     },
-  },
-  nitro: {
-    // The coverage check can take a minute or two.
-    vercel: { functions: { maxDuration: 300 } },
   },
 })

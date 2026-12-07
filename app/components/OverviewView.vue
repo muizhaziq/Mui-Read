@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Overview: the binder spine (one divider per section) beside the product summary.
-const { project, pdocs, coverage, sectionDocs, newest, go, writeSummary, openAdd, progress, claude } = useDesk()
+const { project, pdocs, coverage, sectionDocs, newest, go, summaryPrompt, saveSummary, openAdd } = useDesk()
+const explaining = ref(false)
+watch(project, () => { explaining.value = false })
 
 const rows = computed(() => SECS.filter(s => s.k !== 'other').map((s, i) => {
   const list = sectionDocs(s.k)
@@ -66,18 +68,20 @@ const hubDiagram = computed<Diagram>(() => ({ type: 'hub', title: 'The main part
         </div>
         <p class="mt-6 flex flex-wrap items-center gap-2 text-[13px] text-mute">
           <span>{{ sm.sample ? 'Sample summary written by Claude from the sample documents. ' : '' }}Written {{ day(project?.summaryAt) }} from {{ plural(pdocs.length, 'document') }}</span>
-          <button class="btn btn-ghost btn-sm" :disabled="!claude.available.value || progress.summarising" @click="writeSummary"><AppIcon name="refresh" :size="16" />Rewrite</button>
+          <button class="btn btn-ghost btn-sm" :aria-expanded="explaining" @click="explaining = !explaining"><AppIcon v-if="!explaining" name="refresh" :size="16" />{{ explaining ? 'Close' : 'Rewrite' }}</button>
         </p>
-        <p v-if="progress.summary" class="text-sm font-medium text-accent" role="status">{{ progress.summary }}</p>
+        <ClaudeHandoff v-if="explaining" :build="summaryPrompt" :apply="saveSummary" apply-label="Save summary" @done="explaining = false" />
       </div>
       <div v-else class="rounded-2xl bg-panel2 p-5">
         <h2 class="mb-1 text-[22px]">What this product is</h2>
         <p class="m-0 max-w-[65ch] text-mute">
           {{ pdocs.length ? `Claude can read all ${plural(pdocs.length, 'document')} in this project and explain the product in plain words, with a diagram of its main parts.` : 'Add documents to this project first. Then Claude can explain the whole product in one page.' }}
         </p>
-        <button v-if="pdocs.length" class="btn btn-pri mt-3" :disabled="!claude.available.value || progress.summarising" @click="writeSummary">Explain this product</button>
+        <template v-if="pdocs.length">
+          <button v-if="!explaining" class="btn btn-pri mt-3" @click="explaining = true">Explain this product</button>
+          <div v-else class="mt-4"><ClaudeHandoff :build="summaryPrompt" :apply="saveSummary" apply-label="Save summary" @done="explaining = false" /></div>
+        </template>
         <button v-else class="btn btn-pri mt-3" @click="openAdd('overview')"><AppIcon name="plus" />Add a document</button>
-        <p v-if="progress.summary" class="mt-3 text-sm font-medium text-accent" role="status">{{ progress.summary }}</p>
       </div>
     </div>
 

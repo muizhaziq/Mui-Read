@@ -1,6 +1,15 @@
 <script setup lang="ts">
 // Reference vs Requirement: does each reference product cover each requirement?
-const { pdocs, coverage: cov, runCoverage, openAdd, progress, claude } = useDesk()
+const { pdocs, coverage: cov, coveragePrompt, saveCoverage, openAdd } = useDesk()
+
+// The documents a copied prompt was built from, so the reply is saved against the same ones.
+let used: { reqs: Doc[]; refs: Doc[] } | null = null
+const checking = ref(false)
+function build() { const c = coveragePrompt(); used = { reqs: c.reqs, refs: c.refs }; return c.prompt }
+function apply(reply: unknown) {
+  if (!used) throw new Error('Copy the prompt first, so the site knows which documents this reply is about.')
+  saveCoverage(reply, used)
+}
 
 const reqs = computed(() => pdocs.value.filter(d => d.section === 'requirement'))
 const refs = computed(() => pdocs.value.filter(d => d.section === 'reference'))
@@ -23,7 +32,6 @@ const perRef = computed(() => arr<Coverage['refs'][number]>(cov.value?.refs).map
   return { r, c }
 }))
 const cell = (row: Coverage['rows'][number], ref: string) => row.results.find(y => y.ref === ref) || { level: 'unclear' as Level, note: '' }
-const canRun = computed(() => claude.available.value && !progress.value.covering)
 </script>
 
 <template>
@@ -33,11 +41,13 @@ const canRun = computed(() => claude.available.value && !progress.value.covering
         <h2 class="mb-1 text-[22px]">Reference vs Requirement</h2>
         <p class="m-0 text-mute">Which reference product already does each thing your product needs</p>
       </div>
-      <button v-if="ready" class="btn" :class="!cov && 'btn-pri'" :disabled="!canRun" @click="runCoverage">
-        <AppIcon name="refresh" />{{ cov ? 'Check again' : 'Run the coverage check' }}
+      <button v-if="ready && cov" class="btn" :aria-expanded="checking" @click="checking = !checking">
+        <AppIcon v-if="!checking" name="refresh" />{{ checking ? 'Close' : 'Check again' }}
       </button>
     </div>
-    <p v-if="progress.cover" class="mt-2 text-sm font-medium text-accent" role="status">{{ progress.cover }}</p>
+    <div v-if="ready && checking" class="mt-5">
+      <ClaudeHandoff :build="build" :apply="apply" apply-label="Save coverage check" @done="checking = false" />
+    </div>
 
     <div v-if="!ready" class="mx-auto my-5 max-w-[620px] rounded-2xl border-[1.5px] border-dashed border-line p-8 text-center">
       <h3 class="mb-2 text-[19px]">Needs requirements and references</h3>
@@ -50,16 +60,16 @@ const canRun = computed(() => claude.available.value && !progress.value.covering
       </div>
     </div>
 
-    <div v-else-if="!cov" class="mx-auto my-5 max-w-[620px] rounded-2xl border-[1.5px] border-dashed border-line p-8 text-center">
+    <div v-else-if="!cov && !checking" class="mx-auto my-5 max-w-[620px] rounded-2xl border-[1.5px] border-dashed border-line p-8 text-center">
       <h3 class="mb-2 text-[19px]">Ready to compare</h3>
-      <p class="mx-auto mb-4 max-w-[52ch] text-mute">{{ plural(reqs.length, 'requirement document') }} and {{ plural(refs.length, 'reference') }} are in this project. The check takes a minute or two.</p>
-      <button class="btn btn-pri" :disabled="!canRun" @click="runCoverage">Run the coverage check</button>
+      <p class="mx-auto mb-4 max-w-[52ch] text-mute">{{ plural(reqs.length, 'requirement document') }} and {{ plural(refs.length, 'reference') }} are in this project. Claude checks every requirement against every reference.</p>
+      <button class="btn btn-pri" @click="checking = true">Run the coverage check</button>
     </div>
 
-    <template v-else>
-      <div v-if="stale" class="mt-5 flex flex-wrap items-center gap-3 rounded-ctl bg-accent-soft px-4 py-3 text-sm">
+    <template v-else-if="cov">
+      <div v-if="stale && !checking" class="mt-5 flex flex-wrap items-center gap-3 rounded-ctl bg-accent-soft px-4 py-3 text-sm">
         <AppIcon name="refresh" />Documents changed after this check
-        <button class="btn btn-sm" :disabled="!canRun" @click="runCoverage">Check again</button>
+        <button class="btn btn-sm" @click="checking = true">Check again</button>
       </div>
 
       <div class="mt-6 mb-6">

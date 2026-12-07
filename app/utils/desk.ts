@@ -112,3 +112,25 @@ export function cleanSimple(raw: unknown): { title: string; simple: Simple } {
     },
   }
 }
+
+// ---------- Claude.ai handoff ----------
+export const CLAUDE_URL = 'https://claude.ai/new'
+export const JSON_REPLY = '\nReply with the JSON only, inside one ```json code block, and nothing else.'
+
+/** Read the JSON out of a pasted Claude reply, tolerating the code fence and words around it. */
+export function parseReply(text: string): unknown {
+  const t = text.trim()
+  const fenced = t.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  const body = (fenced ? fenced[1]! : t).trim()
+  try { return JSON.parse(body) } catch {}
+  const a = body.indexOf('{'), b = body.lastIndexOf('}')
+  if (a >= 0 && b > a) { try { return JSON.parse(body.slice(a, b + 1)) } catch {} }
+  throw new Error('That doesn’t look like Claude’s JSON reply. Use the copy button on Claude’s code block and paste it again.')
+}
+
+/** Copy to the clipboard; false when the browser blocks it. */
+export async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true } catch { return false }
+}
+
+export const errText = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Something went wrong. Please try again.')
